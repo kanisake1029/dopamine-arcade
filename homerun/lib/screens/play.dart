@@ -198,7 +198,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                             ? PachiText(msg, size: 21, pal: Pal.rainbow, brush: true, t: _anim.value * 2, sparkle: true, depth: .08)
                             : msg.isEmpty
                                 ? const SizedBox()
-                                : PachiText(msg, size: 19, pal: reach == 1 ? Pal.red : Pal.gold, t: _anim.value * 2, depth: .08),
+                                : PachiText(msg, size: 19, pal: reach == 1 ? Pal.red : Pal.gold, t: _anim.value * 2, depth: .08, brush: false),
                   ),
                 ),
               ),
@@ -360,8 +360,11 @@ class _Digit extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: blur ? .7 : 1,
-      child: FittedBox(
-        child: PachiText('$d', size: size, pal: rainbow ? Pal.rainbow : digitPal(d), t: shift * 2, sparkle: glow, shine: !blur, depth: blur ? .06 : .11, height: 1),
+      // 余白（フチ・光彩）ははみ出させて、数字本体をセルいっぱいに
+      child: OverflowBox(
+        maxWidth: double.infinity,
+        maxHeight: double.infinity,
+        child: PachiText('$d', size: size * .8, pal: rainbow ? Pal.rainbow : digitPal(d), t: shift * 2, sparkle: glow, light: blur, depth: .11, height: 1),
       ),
     );
   }

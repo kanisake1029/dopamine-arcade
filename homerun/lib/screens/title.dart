@@ -27,7 +27,7 @@ class _TitleScreenState extends State<TitleScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 28, 20, 32), children: [
           const Center(child: PachiTextAnim('ホームラン', size: 50, pal: Pal.gold, sparkle: true)),
           Transform.translate(
-            offset: const Offset(0, -18),
+            offset: const Offset(0, -10),
             child: const Center(child: PachiTextAnim('劇場', size: 84, pal: Pal.red, brush: true, depth: .14)),
           ),
           const SizedBox(height: 10),
@@ -61,7 +61,7 @@ class _TitleScreenState extends State<TitleScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
                   for (final d in ds) _digit(d),
-                  SizedBox(width: (3 - ds.length) * 32.0 + 10),
+                  SizedBox(width: (3 - ds.length) * 34.0 + 10),
                   Expanded(child: Text(role, style: T.body(14, w: FontWeight.w700))),
                   Text(note, style: T.body(11, color: C.inkSub)),
                 ]),
@@ -127,11 +127,11 @@ class _TitleScreenState extends State<TitleScreen> {
       );
 
   Widget _digit(int d) => Container(
-        width: 28,
-        height: 32,
+        width: 30,
+        height: 36,
         margin: const EdgeInsets.only(right: 4),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: const Color(0xFF0A0D1E), borderRadius: BorderRadius.circular(5)),
-        child: FittedBox(child: PachiText('$d', size: 30, pal: digitPal(d), shine: false, depth: .08, height: 1)),
+        child: OverflowBox(maxWidth: 80, maxHeight: 80, child: PachiText('$d', size: 22, pal: digitPal(d), shine: false, depth: .08, height: 1)),
       );
 }

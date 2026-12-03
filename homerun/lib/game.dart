@@ -28,7 +28,7 @@ Color digitColor(int d) => switch (d) {
       1 || 5 || 9 => const Color(0xFF2EE06B),
       _ => const Color(0xFFB07CFF),
     };
-Pal digitPal(int d) => switch (d) { 7 => Pal.red, 3 => Pal.fire, 2 => Pal.blue, 1 || 5 || 9 => Pal.green, _ => Pal.purple };
+Pal digitPal(int d) => switch (d) { 7 => Pal.rainbow, 3 => Pal.fire, 2 => Pal.blue, 1 || 5 || 9 => Pal.green, _ => Pal.purple };
 int dWrap(int d) => ((d - 1) % 9 + 9) % 9 + 1;
 
 class _Landing {
