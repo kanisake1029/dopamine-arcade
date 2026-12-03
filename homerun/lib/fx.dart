@@ -395,7 +395,8 @@ class OutlineText extends StatelessWidget {
   final Color? glow;
   final double shift;
   final TextAlign align;
-  const OutlineText(this.text, {super.key, required this.style, this.stroke = 4, this.rainbow = false, this.glow, this.shift = 0, this.align = TextAlign.center});
+  final Color strokeColor;
+  const OutlineText(this.text, {super.key, required this.style, this.stroke = 4, this.rainbow = false, this.glow, this.shift = 0, this.align = TextAlign.center, this.strokeColor = Colors.black});
 
   @override
   Widget build(BuildContext context) {
@@ -410,7 +411,7 @@ class OutlineText extends StatelessWidget {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeJoin = StrokeJoin.round
-        ..color = Colors.black,
+        ..color = strokeColor,
       shadows: glow == null ? null : [Shadow(color: glow!.withValues(alpha: .8), blurRadius: 18)],
     );
     Widget fill = Text(text, textAlign: align, style: style);

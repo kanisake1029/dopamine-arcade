@@ -7,7 +7,6 @@ import '../game.dart';
 import '../main.dart';
 import '../theme.dart';
 import 'result.dart';
-import 'title.dart';
 
 class PlayScreen extends StatefulWidget {
   const PlayScreen({super.key});
@@ -167,33 +166,41 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
       builder: (_, _) {
         final rush = g.rush;
         final frameC = g.koukaku > 0 ? const Color(0xFF10B85A) : C.gold;
+        final reach = g.reels.reach;
+        final msg = g.waitLever
+            ? '▼ ボタンで打席スタート！'
+            : g.waitPush
+                ? 'PUSHボタンを押せ!!'
+                : reach == 2
+                    ? 'スーパーリーチ!!'
+                    : reach == 1
+                        ? 'リーチ!'
+                        : '';
         return Container(
           margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            gradient: rush ? SweepGradient(colors: C.rainbow, transform: GradientRotation(_anim.value * 2 * pi)) : LinearGradient(colors: [frameC, frameC.withValues(alpha: .35)]),
+            gradient: rush || reach == 2 ? SweepGradient(colors: C.rainbow, transform: GradientRotation(_anim.value * 2 * pi)) : LinearGradient(colors: [frameC, frameC.withValues(alpha: .35)]),
             boxShadow: [BoxShadow(color: (rush ? Colors.white : frameC).withValues(alpha: .3), blurRadius: 18)],
           ),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
             decoration: BoxDecoration(color: const Color(0xFF0A0D1E), borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
               SizedBox(
                 height: 30,
                 child: Center(
-                  child: rush
+                  child: rush && msg.isEmpty
                       ? OutlineText('猛打ラッシュ  残り${g.rushLeft}打席  ${g.rushRuns}点', style: T.dopa(18), rainbow: true, shift: _anim.value, stroke: 3)
-                      : Text(g.waitLever ? '▼ レバーを叩け！' : g.waitStop.any((b) => b) ? 'STOPを押せ！' : '', style: T.dopa(17, color: C.gold)),
+                      : reach == 2 || g.waitPush
+                          ? OutlineText(msg, style: T.dopa(19), rainbow: true, shift: _anim.value, stroke: 3)
+                          : Text(msg, style: T.dopa(17, color: reach == 1 ? C.red : C.gold)),
                 ),
               ),
-              Expanded(child: _ReelWindow(reels: g.reels)),
+              Expanded(child: _ReelWindow(reels: g.reels, t: _anim.value)),
               const SizedBox(height: 10),
-              Row(children: [
-                _lever(),
-                const SizedBox(width: 10),
-                for (var i = 0; i < 3; i++) Expanded(child: _stopBtn(i)),
-              ]),
+              _button(),
             ]),
           ),
         );
@@ -201,112 +208,162 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _lever() {
-    final on = g.waitLever;
-    final pulse = on ? .5 + .5 * sin(_anim.value * 2 * pi * 3) : 0.0;
+  Widget _button() {
+    final push = g.waitPush, lever = g.waitLever, on = push || lever;
+    final pulse = on ? .5 + .5 * sin(_anim.value * 2 * pi * (push ? 5 : 3)) : 0.0;
     return GestureDetector(
-      onTapDown: (_) => g.pullLever(),
-      child: Container(
-        width: 74,
-        height: 74,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: on ? [const Color(0xFFFFF3A0), C.gold, const Color(0xFFB07800)] : [const Color(0xFF555B78), const Color(0xFF2A2F4A)]),
-          border: Border.all(color: Colors.white24, width: 3),
-          boxShadow: on ? [BoxShadow(color: C.gold.withValues(alpha: .4 + .5 * pulse), blurRadius: 10 + 16 * pulse)] : null,
+      onTapDown: (_) => push ? g.pressPush() : g.pullLever(),
+      child: Transform.scale(
+        scale: push ? 1 + .05 * pulse : 1,
+        child: Container(
+          height: 72,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(36),
+            gradient: push
+                ? SweepGradient(colors: C.rainbow, transform: GradientRotation(_anim.value * 4 * pi))
+                : RadialGradient(radius: 3, colors: lever ? [const Color(0xFFFFF3A0), C.gold, const Color(0xFFB07800)] : [const Color(0xFF555B78), const Color(0xFF2A2F4A)]),
+            border: Border.all(color: Colors.white38, width: 3),
+            boxShadow: on ? [BoxShadow(color: (push ? Colors.white : C.gold).withValues(alpha: .4 + .5 * pulse), blurRadius: 10 + 18 * pulse)] : null,
+          ),
+          child: push
+              ? OutlineText('PUSH!!', style: T.dopa(34, color: Colors.white), stroke: 6)
+              : Text(lever ? 'START' : '変動中…', style: T.dopa(lever ? 30 : 20, color: lever ? Colors.black : Colors.white38)),
         ),
-        child: Text('LEVER', style: T.dopa(15, color: on ? Colors.black : Colors.white38)),
-      ),
-    );
-  }
-
-  Widget _stopBtn(int i) {
-    final on = g.waitStop[i];
-    return GestureDetector(
-      onTapDown: (_) => g.pressStop(i),
-      child: Container(
-        height: 56,
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? [const Color(0xFFFF6A7E), const Color(0xFFC0001F)] : [const Color(0xFF3A3F5A), const Color(0xFF22263A)]),
-          border: Border.all(color: Colors.white24, width: 2),
-          boxShadow: on ? [BoxShadow(color: C.red.withValues(alpha: .7), blurRadius: 14)] : null,
-        ),
-        child: Text('STOP', style: T.dopa(15, color: on ? Colors.white : Colors.white30)),
       ),
     );
   }
 }
 
-// ---------------- リール窓 ----------------
+// ---------------- 液晶（数字リール） ----------------
 class _ReelWindow extends StatelessWidget {
   final ReelCtl reels;
-  const _ReelWindow({required this.reels});
+  final double t;
+  const _ReelWindow({required this.reels, required this.t});
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: reels,
       builder: (_, _) => LayoutBuilder(builder: (_, c) {
-        final symH = min(c.maxHeight / 3, 80.0);
+        final h = min(c.maxHeight, 230.0);
+        final reach = reels.reach;
         return Center(
-          child: SizedBox(
-            height: symH * 3,
-            child: Row(children: [
-              for (var i = 0; i < 3; i++) Expanded(child: _reel(i, symH)),
-            ]),
+          child: Container(
+            height: h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: RadialGradient(
+                radius: 1.1,
+                colors: reach == 2
+                    ? [Color.lerp(const Color(0xFF5A0010), const Color(0xFF2A0060), .5 + .5 * sin(t * 2 * pi * 2))!, const Color(0xFF050008)]
+                    : reach == 1
+                        ? [const Color(0xFF3A0818), const Color(0xFF07040C)]
+                        : reels.lit
+                            ? [const Color(0xFF3A2A00), const Color(0xFF0A0600)]
+                            : [const Color(0xFF14204A), const Color(0xFF04060F)],
+              ),
+              border: Border.all(color: reach > 0 ? C.red.withValues(alpha: .8) : Colors.white12, width: 2),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Stack(children: [
+                // 走査線っぽい光
+                Positioned.fill(
+                  child: CustomPaint(painter: _Glow(t, reach, reels.lit)),
+                ),
+                Row(children: [
+                  for (final i in const [0, 1, 2]) Expanded(child: _reel(i, h)),
+                ]),
+              ]),
+            ),
           ),
         );
       }),
     );
   }
 
-  Widget _reel(int i, double symH) {
+  Widget _reel(int i, double h) {
     final p = reels.pos[i];
     final base = p.floor();
+    final cell = h * .62;
+    final moving = (p - p.round()).abs() > .02;
     final lit = reels.lit;
-    final reachHere = reels.reach && i == 2;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: reachHere ? C.red : Colors.white24, width: reachHere ? 3 : 1.5),
-        boxShadow: reachHere ? [BoxShadow(color: C.red.withValues(alpha: .6), blurRadius: 14)] : null,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(9),
-        child: Stack(children: [
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8A8FA8), Color(0xFFF7F7F7), Color(0xFFF7F7F7), Color(0xFF8A8FA8)], stops: [0, .3, .7, 1]),
-              ),
-            ),
-          ),
-          // 中段ライン
+    final reachSide = reels.reach > 0 && i != 1;
+    final pulse = .5 + .5 * sin(t * 2 * pi * 3);
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+        stops: [0, .28, .72, 1],
+      ).createShader(r),
+      child: Stack(clipBehavior: Clip.hardEdge, children: [
+        for (var k = base - 1; k <= base + 2; k++)
           Positioned(
             left: 0,
             right: 0,
-            top: symH,
-            height: symH,
-            child: Container(
-              decoration: BoxDecoration(
-                color: lit ? (reels.litSym == 0 ? const Color(0x55FF3355) : const Color(0x55FFD000)) : Colors.transparent,
-                border: Border.symmetric(horizontal: BorderSide(color: lit ? C.gold : const Color(0x33E60033), width: lit ? 3 : 1)),
+            top: h / 2 - cell / 2 + (p - k) * cell,
+            height: cell,
+            child: Center(
+              child: Transform.scale(
+                scale: (lit || reachSide) && !moving && k == p.round() ? 1 + .08 * pulse : 1,
+                child: _Digit(digitAt(k), size: cell * .92, blur: moving && reels.spinning[i], rainbow: reels.rainbow, shift: t, glow: lit && !moving),
               ),
             ),
           ),
-          for (var k = base - 2; k <= base + 2; k++)
-            Positioned(
-              left: 0,
-              right: 0,
-              top: symH + (p - k) * symH,
-              height: symH,
-              child: Center(child: SymText(symAt(i, k), size: symH * .52)),
-            ),
-        ]),
+      ]),
+    );
+  }
+}
+
+class _Glow extends CustomPainter {
+  final double t;
+  final int reach;
+  final bool lit;
+  _Glow(this.t, this.reach, this.lit);
+  @override
+  void paint(Canvas c, Size s) {
+    // 横に流れる光の帯
+    final x = (t * 1.5 % 1) * (s.width + 200) - 100;
+    c.drawRect(
+      Rect.fromLTWH(x - 60, 0, 120, s.height),
+      Paint()
+        ..shader = LinearGradient(colors: [Colors.transparent, Colors.white.withValues(alpha: reach == 2 ? .12 : .05), Colors.transparent]).createShader(Rect.fromLTWH(x - 60, 0, 120, s.height)),
+    );
+    if (reach == 2 || lit) {
+      final rnd = Random(7);
+      for (var i = 0; i < 24; i++) {
+        final px = rnd.nextDouble() * s.width;
+        final py = (rnd.nextDouble() + t * (1 + rnd.nextDouble())) % 1 * s.height;
+        c.drawCircle(Offset(px, s.height - py), 1.5 + rnd.nextDouble() * 2, Paint()..color = (lit ? C.gold : Colors.white).withValues(alpha: .5));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Glow o) => true;
+}
+
+/// パチンコ風の数字図柄
+class _Digit extends StatelessWidget {
+  final int d;
+  final double size;
+  final bool blur, rainbow, glow;
+  final double shift;
+  const _Digit(this.d, {required this.size, this.blur = false, this.rainbow = false, this.glow = false, this.shift = 0});
+  @override
+  Widget build(BuildContext context) {
+    final col = digitColor(d);
+    return Opacity(
+      opacity: blur ? .75 : 1,
+      child: OutlineText(
+        '$d',
+        style: T.dopa(size, color: col, height: 1).copyWith(shadows: [Shadow(color: col.withValues(alpha: glow ? 1 : .6), blurRadius: glow ? 30 : 14)]),
+        stroke: size * .09,
+        strokeColor: Colors.white,
+        rainbow: rainbow,
+        shift: shift,
       ),
     );
   }

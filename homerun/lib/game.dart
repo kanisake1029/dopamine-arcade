@@ -16,32 +16,37 @@ enum Res { out, k, bb, single, double, triple, hr }
 const resName = {Res.single: 'ヒット', Res.double: 'ツーベース', Res.triple: 'スリーベース', Res.hr: 'ホームラン'};
 const resBases = {Res.single: 1, Res.double: 2, Res.triple: 3, Res.hr: 4};
 
-// ---------------- リール ----------------
-/// 図柄: 0=7 1=BAR 2=★ 3=⚾ 4=👟 5=🧤
-const symText = ['7', 'BAR', '★', '⚾', '👟', '🧤'];
-const symColor = [Color(0xFFE60033), Color(0xFF1C1F2A), Color(0xFFE0A800), Color(0xFF1C1F2A), Color(0xFF1A73E8), Color(0xFF16A34A)];
-const symRole = ['ホームラン', 'スリーベース', 'ツーベース', 'ヒット', 'フォアボール', 'チャンス目'];
-const strips = [
-  [0, 3, 5, 2, 4, 1, 3, 5, 2, 4, 3, 1],
-  [3, 0, 4, 2, 5, 3, 1, 4, 2, 3, 5, 1],
-  [2, 4, 0, 3, 5, 1, 3, 2, 4, 5, 3, 1],
-];
-int symAt(int reel, int i) => strips[reel][i % strips[reel].length];
+// ---------------- 数字リール（パチンコ液晶風） ----------------
+/// 図柄は数字 1〜9。左→右→中の順に止まり、左右がそろうとリーチ。
+/// 7=ホームラン 3=スリーベース 2=ツーベース 1・5・9=ヒット 4・6・8=フォアボール
+int digitAt(int k) => ((k % 9) + 9) % 9 + 1;
+String digitRole(int d) => switch (d) { 7 => 'ホームラン', 3 => 'スリーベース', 2 => 'ツーベース', 1 || 5 || 9 => 'ヒット', _ => 'フォアボール' };
+Color digitColor(int d) => switch (d) {
+      7 => const Color(0xFFFF1E3C),
+      3 => const Color(0xFFFF8A00),
+      2 => const Color(0xFF00C2FF),
+      1 || 5 || 9 => const Color(0xFF2EE06B),
+      _ => const Color(0xFFB07CFF),
+    };
+int dWrap(int d) => ((d - 1) % 9 + 9) % 9 + 1;
 
 class _Landing {
   final double from, to;
   final int t0, dur;
+  final double ease;
   final Completer<void> done = Completer();
-  _Landing(this.from, this.to, this.t0, this.dur);
+  _Landing(this.from, this.to, this.t0, this.dur, this.ease);
 }
 
+/// リール番号 0=左 1=中 2=右
 class ReelCtl extends ChangeNotifier {
-  final pos = [0.0, 4.0, 8.0];
+  final pos = [0.0, 3.0, 6.0];
+  final speed = [15.0, 15.0, 15.0];
   final spinning = [false, false, false];
   final _land = <int, _Landing>{};
-  bool lit = false; // そろった
-  int litSym = -1;
-  bool reach = false;
+  bool lit = false; // 大当たり（ゾロ目）
+  bool rainbow = false; // 確変（ラッシュ突入）
+  int reach = 0; // 0なし 1リーチ 2スーパーリーチ
   Timer? _t;
   int _last = 0;
   final _sw = Stopwatch()..start();
@@ -49,9 +54,11 @@ class ReelCtl extends ChangeNotifier {
 
   void start() {
     lit = false;
-    reach = false;
+    rainbow = false;
+    reach = 0;
     for (var i = 0; i < 3; i++) {
       spinning[i] = true;
+      speed[i] = 15;
     }
     _land.clear();
     _ensure();
@@ -67,23 +74,22 @@ class ReelCtl extends ChangeNotifier {
   void _tick() {
     if (_disposed) return;
     final now = _sw.elapsedMilliseconds;
-    final dt = (now - _last) / 1000;
+    final dt = min((now - _last) / 1000, .1);
     _last = now;
     var any = false;
     for (var i = 0; i < 3; i++) {
       final l = _land[i];
       if (l != null) {
         final k = ((now - l.t0) / l.dur).clamp(0.0, 1.0);
-        final e = 1 - pow(1 - k, 3).toDouble();
+        final e = 1 - pow(1 - k, l.ease).toDouble();
         pos[i] = l.from + (l.to - l.from) * e;
         if (k >= 1) {
           _land.remove(i);
           if (!l.done.isCompleted) l.done.complete();
-        } else {
-          any = true;
         }
+        any = true;
       } else if (spinning[i]) {
-        pos[i] += dt * 17;
+        pos[i] += dt * speed[i];
         any = true;
       }
     }
@@ -94,22 +100,52 @@ class ReelCtl extends ChangeNotifier {
     }
   }
 
-  /// リール i を図柄 sym で止める（スベリつき）。slow=true でリーチ時のゆっくり停止。
-  Future<void> stop(int i, int sym, {bool slow = false}) {
+  /// 回転中のリール i を数字 d で止める。cells=最低何コマ進んでから止まるか。
+  Future<void> stop(int i, int d, {int cells = 1, int? ms, double ease = 3}) {
     spinning[i] = false;
-    final n = strips[i].length;
-    var k = pos[i].ceil() + (slow ? 6 : 1);
-    var guard = 0;
-    while (symAt(i, k) != sym && guard++ < n * 2) {
+    var k = pos[i].ceil() + cells;
+    while (digitAt(k) != d) {
       k++;
     }
-    final l = _Landing(pos[i], k.toDouble(), _sw.elapsedMilliseconds, slow ? 1600 : 160 + (k - pos[i]).round() * 25);
+    final l = _Landing(pos[i], k.toDouble(), _sw.elapsedMilliseconds, ms ?? 180 + (k - pos[i]).round() * 22, ease);
     _land[i] = l;
     _ensure();
     return l.done.future;
   }
 
-  int center(int i) => symAt(i, pos[i].round());
+  /// 止まっているリールを1コマだけ送る（ズルッと復活）
+  Future<void> nudge(int i) {
+    final l = _Landing(pos[i], pos[i].round() + 1.0, _sw.elapsedMilliseconds, 420, 4);
+    _land[i] = l;
+    _ensure();
+    return l.done.future;
+  }
+
+  /// 中リールをゆっくり回す（スーパーリーチ）
+  void slow(int i, double v) {
+    speed[i] = v;
+    notifyListeners();
+  }
+
+  /// 大当たり後の全回転→再停止（確変昇格）
+  Future<void> respin(int d) async {
+    for (var i = 0; i < 3; i++) {
+      spinning[i] = true;
+      speed[i] = 22;
+    }
+    lit = false;
+    _ensure();
+    notifyListeners();
+    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.wait([for (var i = 0; i < 3; i++) stop(i, d, cells: 6, ms: 900)]);
+  }
+
+  void ping() {
+    _ensure();
+    notifyListeners();
+  }
+
+  int center(int i) => digitAt(pos[i].round());
 
   @override
   void dispose() {
@@ -123,9 +159,10 @@ class ReelCtl extends ChangeNotifier {
 class Lot {
   Res res;
   bool rushIn = false, chanceMe = false, tenjou = false, freeze = false, reach = false;
+  bool superReach = false, fake = false, push = false; // スーパーリーチ / 1コマ手前から復活 / PUSHボタン
   int uwa = 0; // ラッシュ上乗せ
   int yokoku = 0; // 0なし 1青 2緑 3赤 4金 5虹
-  List<int> reel = [0, 0, 0];
+  List<int> reel = [1, 1, 1]; // [左, 中, 右]
   Lot(this.res);
   bool get lined => reel[0] == reel[1] && reel[1] == reel[2];
 }
@@ -169,12 +206,6 @@ class Game extends ChangeNotifier {
   int hr = 0, bigs = 0;
   Best? best;
 
-  // 入力待ち
-  bool waitLever = false;
-  final List<bool> waitStop = [false, false, false];
-  Completer<void>? _lever;
-  final List<Completer<void>?> _stops = [null, null, null];
-
   // 画面効果
   bool blackout = false, boardRainbow = false;
   String blackoutText = '';
@@ -215,6 +246,9 @@ class Game extends ChangeNotifier {
   }
 
   // ---- 入力 ----
+  bool waitLever = false, waitPush = false;
+  Completer<void>? _lever, _push;
+
   void pullLever() {
     if (!waitLever) return;
     waitLever = false;
@@ -224,11 +258,13 @@ class Game extends ChangeNotifier {
     _n();
   }
 
-  void pressStop(int i) {
-    if (!waitStop[i]) return;
-    waitStop[i] = false;
-    Hap.tap();
-    _stops[i]?.complete();
+  void pressPush() {
+    if (!waitPush) return;
+    waitPush = false;
+    Sfx.play('kyuin');
+    Hap.big();
+    fx.flash(Colors.white, dur: .25, peak: .8);
+    _push?.complete();
     _n();
   }
 
@@ -243,14 +279,15 @@ class Game extends ChangeNotifier {
     if (_dead) throw _Abort();
   }
 
-  Future<void> _waitStop(int i) async {
-    _stops[i] = Completer();
-    waitStop[i] = true;
+  Future<void> _waitPush() async {
+    _push = Completer();
+    waitPush = true;
     _n();
+    Sfx.play('tenpai');
     if (Settings.autoStop) {
-      Future.delayed(Duration(milliseconds: i == 0 ? 550 : 380), () => pressStop(i));
+      Future.delayed(const Duration(milliseconds: 1100), pressPush);
     }
-    await _stops[i]!.future;
+    await _push!.future;
     if (_dead) throw _Abort();
   }
 
@@ -470,32 +507,46 @@ class Game extends ChangeNotifier {
       if (l.uwa >= 5) l.yokoku = max(l.yokoku, 4);
     }
     l.freeze = l.rushIn && _rng.nextDouble() < .45 || l.res == Res.hr && l.yokoku >= 4 && _rng.nextDouble() < .25;
-    // リール出目
-    final sym = switch (l.res) { Res.hr => 0, Res.triple => 1, Res.double => 2, Res.single => 3, Res.bb => 4, _ => -1 };
+    // 出目 [左, 中, 右]
+    final d = switch (l.res) {
+      Res.hr => 7,
+      Res.triple => 3,
+      Res.double => 2,
+      Res.single => _pick([1, 5, 9]),
+      Res.bb => _pick([4, 6, 8]),
+      _ => 0,
+    };
     if (l.chanceMe) {
-      l.reel = [5, 5, 5];
-    } else if (sym >= 0) {
-      l.reel = [sym, sym, sym];
-      l.reach = sym <= 2 || _rng.nextDouble() < .3;
+      final a = 1 + _rng.nextInt(9);
+      l.reel = [a, dWrap(a + 1), dWrap(a + 2)]; // 順目
+    } else if (d > 0) {
+      l.reel = [d, d, d];
+      l.reach = true;
+      l.superReach = l.rushIn || d == 7 || l.yokoku >= 3 || (d <= 3 && _rng.nextDouble() < .5);
+      l.fake = _rng.nextDouble() < (l.superReach ? .3 : .12);
     } else {
-      // ハズレ。期待度がある時はリーチ目（ガセ）
-      final gase = l.yokoku >= 2 && _rng.nextDouble() < .5 || _rng.nextDouble() < .08;
-      final a = _rng.nextInt(5);
+      // ハズレ。期待度がある時はリーチ（ガセ）
+      final gase = l.yokoku >= 2 && _rng.nextDouble() < .55 || _rng.nextDouble() < .14;
+      final a = 1 + _rng.nextInt(9);
       if (gase) {
-        var c = _rng.nextInt(6);
-        while (c == a) {
-          c = _rng.nextInt(6);
-        }
-        l.reel = [a, a, c];
+        // 前後ハズレ（1コマずれ）が多め
+        final c = _rng.nextDouble() < .7 ? dWrap(a + (_rng.nextBool() ? 1 : -1)) : dWrap(a + 2 + _rng.nextInt(6));
+        l.reel = [a, c, a];
         l.reach = true;
+        l.superReach = a == 7 || l.yokoku >= 3 || _rng.nextDouble() < .25;
       } else {
-        var b = _rng.nextInt(6);
-        while (b == a) {
-          b = _rng.nextInt(6);
+        var r = 1 + _rng.nextInt(9);
+        while (r == a) {
+          r = 1 + _rng.nextInt(9);
         }
-        l.reel = [a, b, _rng.nextInt(6)];
+        var c = 1 + _rng.nextInt(9);
+        while (c == dWrap(a + 1) && r == dWrap(a + 2)) {
+          c = 1 + _rng.nextInt(9);
+        }
+        l.reel = [a, c, r];
       }
     }
+    l.push = l.superReach && (l.yokoku >= 3 || l.rushIn || _rng.nextDouble() < .35);
     return l;
   }
 
@@ -520,7 +571,7 @@ class Game extends ChangeNotifier {
       Hap.big();
       await wait(1300);
     }
-    say('${bi + 1}番 ${lineup[bi][0]}、打席へ ── レバーON!');
+    say('${bi + 1}番 ${lineup[bi][0]}、打席へ ── START!');
     await _waitLever();
 
     // ---- レバーオン予告 ----
@@ -552,38 +603,86 @@ class Game extends ChangeNotifier {
     }
     say('ピッチャー、投げた！');
 
-    // ---- 停止 ----
-    await _waitStop(0);
-    await reels.stop(0, lot.reel[0]);
+    // ---- 変動 → 停止（左→右→中） ----
+    final lr = lot.reel;
+    await wait(650 + _rng.nextInt(250));
+    await reels.stop(0, lr[0]);
     Sfx.play('reelstop');
-    await _waitStop(1);
-    await reels.stop(1, lot.reel[1]);
+    await wait(220);
+    await reels.stop(2, lr[2]);
     Sfx.play('reelstop');
     if (lot.reach) {
-      reels.reach = true;
-      _n();
+      final d = lr[0];
+      reels.reach = 1;
+      reels.slow(1, 9);
       Sfx.play('tenpai');
       Hap.heartbeat();
-      final big = lot.reel[0] == 0;
-      fx.cutin(big ? 'ホームランリーチ!!' : '${symRole[lot.reel[0]]}リーチ!', band: big ? const Color(0xFFE60033) : const Color(0xFF1A3CFF), dur: 1.0);
+      fx.cutin(d == 7 ? '7 ホームランリーチ!!' : '${digitRole(d)}リーチ!', band: d == 7 ? const Color(0xFFE60033) : const Color(0xFF1A3CFF), dur: 1.0);
+      await wait(1000);
+      if (lot.superReach) {
+        reels.reach = 2;
+        reels.slow(1, 4.5);
+        Sfx.bgm('bgm_chance');
+        fx.cutin(d == 7 ? 'スーパーリーチ  激熱!!' : 'スーパーリーチ発展!!', band: d == 7 ? const Color(0xFFFFB300) : const Color(0xFFB0002A), dur: 1.3);
+        fx.shake(strength: 6, dur: .3);
+        Sfx.play('levelup');
+        Hap.great();
+        await wait(1300);
+        Sfx.play('heartbeat');
+        Sfx.play('drumroll', vol: .7);
+        await wait(900);
+        if (lot.push) {
+          reels.slow(1, 2.5);
+          await _waitPush();
+        }
+      }
+      // 中リール決着
+      final c = lr[1];
+      if (lot.lined && lot.fake) {
+        await reels.stop(1, dWrap(c - 1), cells: lot.superReach ? 3 : 2, ms: lot.superReach ? 1800 : 1100, ease: 4);
+        Sfx.play('reelstop');
+        say('…あぁっ、1コマ足りない…', const Color(0xFFFF6A85));
+        await wait(900);
+        fx.flash(Colors.white, dur: .2, peak: .9);
+        Sfx.play('kyuin');
+        Hap.big();
+        await reels.nudge(1);
+      } else {
+        await reels.stop(1, c, cells: lot.superReach ? 3 : 2, ms: lot.superReach ? 1800 : 1100, ease: 4);
+      }
+    } else {
+      await wait(200);
+      await reels.stop(1, lr[1]);
     }
-    await _waitStop(2);
-    if (lot.reach) {
-      Sfx.play('heartbeat');
-      Sfx.play('drumroll', vol: .7);
-    }
-    await reels.stop(2, lot.reel[2], slow: lot.reach);
     Sfx.play('reelstop');
-    reels.reach = false;
+    reels.reach = 0;
     if (lot.lined) {
       reels.lit = true;
-      reels.litSym = lot.reel[0];
-      Sfx.play(lot.reel[0] <= 2 ? 'kyuin' : 'coin');
-      fx.flash(lot.reel[0] == 0 ? Colors.white : symColor[lot.reel[0]], dur: .3, peak: lot.reel[0] <= 2 ? .9 : .4);
+      reels.ping();
+      final d = lr[0];
+      Sfx.play(d <= 3 || d == 7 ? 'kyuin' : 'coin');
+      fx.flash(d == 7 ? Colors.white : digitColor(d), dur: .3, peak: d == 7 ? .9 : .45);
+      fx.pop('$d$d$d', color: digitColor(d), size: 56, dur: 1.0);
       Hap.great();
+      if (lot.rushIn) {
+        await wait(900);
+        say('再抽選…！', C.gold);
+        Sfx.play('drumroll', vol: .8);
+        await reels.respin(d);
+        reels.lit = true;
+        reels.rainbow = true;
+        reels.ping();
+        fx.cutin('確変昇格!!', band: const Color(0xFF7A2CFF), dur: 1.2);
+        fx.strobe(times: 8, intervalMs: 55);
+        Sfx.play('kyuin');
+        Hap.jackpot();
+        await wait(1100);
+      }
+    } else if (lot.reach) {
+      Sfx.play('down', vol: .5);
     }
     _n();
-    await wait(lot.lined ? 350 : 200);
+    await wait(lot.lined ? 450 : 250);
 
     // ---- カウント → 結果 ----
     await _pitches(lot.res);
@@ -606,7 +705,7 @@ class Game extends ChangeNotifier {
     }
     if (lot.chanceMe) {
       koukaku = 3;
-      fx.cutin('🧤チャンス目🧤 高確率へ!', band: const Color(0xFF10B85A), dur: 1.2);
+      fx.cutin('順目チャンス目!  高確率へ!', band: const Color(0xFF10B85A), dur: 1.2);
       Sfx.play('levelup');
       Hap.great();
       await wait(1200);

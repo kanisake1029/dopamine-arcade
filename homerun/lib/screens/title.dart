@@ -28,7 +28,7 @@ class _TitleScreenState extends State<TitleScreen> {
           const Center(child: RainbowTitle('ホームラン\n劇場', size: 52)),
           const SizedBox(height: 10),
           Center(
-            child: Text('レバーを叩いて、STOPを押すだけ。\n9回・延長12回（10回からタイブレーク）の1試合。', textAlign: TextAlign.center, style: T.body(13, color: Colors.white70)),
+            child: Text('STARTを押すと数字が回る。そろえばヒット！\n9回・延長12回（10回からタイブレーク）の1試合。', textAlign: TextAlign.center, style: T.body(13, color: Colors.white70)),
           ),
           const SizedBox(height: 22),
           FilledButton(
@@ -45,19 +45,25 @@ class _TitleScreenState extends State<TitleScreen> {
           const SizedBox(height: 8),
           Center(child: Text('通算 ${Store.w}勝 ${Store.l}敗 ${Store.d}分　ラッシュ ${Store.rushes}回（最高 ${Store.rushBest}点）', style: T.body(12, color: C.dim))),
           const SizedBox(height: 20),
-          _card('役一覧', Column(children: [
-            for (var s = 0; s < 6; s++)
+          _card('出目一覧（ゾロ目で大当たり）', Column(children: [
+            for (final (ds, role, note) in const [
+              ([7], 'ホームラン', '最強図柄'),
+              ([3], 'スリーベース', ''),
+              ([2], 'ツーベース', ''),
+              ([1, 5, 9], 'ヒット', ''),
+              ([4, 6, 8], 'フォアボール', ''),
+            ])
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
-                  for (var k = 0; k < 3; k++) _sym(s),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(symRole[s], style: T.body(14, w: FontWeight.w700))),
-                  Text(s == 5 ? 'アウト＋高確率' : '', style: T.body(11, color: C.inkSub)),
+                  for (final d in ds) _digit(d),
+                  SizedBox(width: (3 - ds.length) * 30.0 + 10),
+                  Expanded(child: Text(role, style: T.body(14, w: FontWeight.w700))),
+                  Text(note, style: T.body(11, color: C.inkSub)),
                 ]),
               ),
             const Divider(),
-            Text('バラケ目はアウト（三振・凡打）。2つそろうとリーチ！', style: T.body(12, color: C.inkSub, height: 1.5)),
+            Text('左→右→中の順に止まり、左右がそろうとリーチ！\n順目（例 3・4・5）はチャンス目＝アウト＋高確率。', style: T.body(12, color: C.inkSub, height: 1.5)),
           ])),
           const SizedBox(height: 12),
           _card('演出', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -80,8 +86,9 @@ class _TitleScreenState extends State<TitleScreen> {
               '・フリーズ（暗転）は大当たりのチャンス。\n'
               '・猛打ラッシュ：打席ごとにヒット率大幅アップ。3打席〜、毎打席「上乗せ」抽選あり。\n'
               '・$tenjouAt打席ノーヒットで天井、ラッシュ確定。\n'
-              '・🧤🧤🧤 チャンス目のあとは3打席 ラッシュ当選率3倍。\n'
-              '・結果は内部抽選で決まります（目押し不要）。',
+              '・スーパーリーチでPUSHボタンが出たらアツい！ 1コマずれからの復活も…\n'
+              '・7がそろうと確変昇格のチャンス。再抽選で虹色になれば猛打ラッシュ！\n'
+              '・順目チャンス目のあとは3打席 ラッシュ当選率3倍。',
               style: T.body(13, height: 1.7),
             ),
           ])),
@@ -115,33 +122,12 @@ class _TitleScreenState extends State<TitleScreen> {
         ]),
       );
 
-  Widget _sym(int s) => Container(
-        width: 38,
-        height: 32,
-        margin: const EdgeInsets.only(right: 3),
+  Widget _digit(int d) => Container(
+        width: 26,
+        height: 30,
+        margin: const EdgeInsets.only(right: 4),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5), border: Border.all(color: const Color(0xFFDDDDDD))),
-        child: SymText(s, size: 17),
+        decoration: BoxDecoration(color: const Color(0xFF0A0D1E), borderRadius: BorderRadius.circular(5)),
+        child: OutlineText('$d', style: T.dopa(20, color: digitColor(d), height: 1.1), stroke: 2.5, strokeColor: Colors.white),
       );
-}
-
-class SymText extends StatelessWidget {
-  final int s;
-  final double size;
-  const SymText(this.s, {super.key, this.size = 30});
-  @override
-  Widget build(BuildContext context) {
-    if (s == 1) {
-      return Container(
-        padding: EdgeInsets.symmetric(horizontal: size * .15, vertical: size * .02),
-        decoration: BoxDecoration(color: const Color(0xFF1C1F2A), borderRadius: BorderRadius.circular(3)),
-        child: Text('BAR', style: T.dopa(size * .55, color: Colors.white, height: 1.1)),
-      );
-    }
-    if (s == 0) {
-      return Text('7', style: T.dopa(size * 1.15, color: symColor[0], height: 1).copyWith(shadows: const [Shadow(color: Colors.black54, offset: Offset(1, 2))]));
-    }
-    if (s == 2) return Text('★', style: TextStyle(fontSize: size, color: symColor[2], height: 1.1));
-    return Text(symText[s], style: TextStyle(fontSize: size * .85, height: 1.15));
-  }
 }
