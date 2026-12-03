@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#04070f">
+<title>ホームラン劇場</title>
+<style>
+:root{
+  --bg:#04070f; --board:#0d2418; --boardEdge:#4a3418; --led:#ffd54a; --fg:#fff; --dim:#8c97c2; --line:#22305e;
+  --blue:#3da5ff; --green:#35e07a; --red:#ff3355; --gold:#ffd000;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 50% -10%,#1c2a5a 0%,#04070f 60%) fixed}
+body.hot{background:radial-gradient(ellipse at 50% -10%,#6b1020 0%,#04070f 65%) fixed}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 12px 14px;gap:10px;position:relative}
+/* ---- ヘッダ ---- */
+.head{display:flex;align-items:center;gap:6px;font-weight:900}
+#innLabel{font-size:20px}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:900;display:none}
+.badge.on{display:inline-block}
+#extraBadge{background:#1a3cff}
+#tbBadge{background:#e60033;animation:pulse .5s infinite alternate}
+#drama{margin-left:auto;font-size:12px;color:#ffb3c0}
+@keyframes pulse{to{filter:brightness(1.5);transform:scale(1.08)}}
+/* ---- スコアボード ---- */
+.board{background:var(--board);border:5px solid var(--boardEdge);border-radius:10px;padding:6px 4px 4px;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.7),0 10px 30px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.board.rb{animation:boardRb .25s steps(2) infinite}
+@keyframes boardRb{0%{border-color:#ff004c}50%{border-color:#ffe600}100%{border-color:#00e5ff}}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:0;height:30px;font-weight:900}
+th{font-size:10px;color:#9fc7a9;height:18px}
+th.ex{color:#5d7a66}
+td.team{text-align:left;padding-left:4px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;width:58px}
+td.n{font-size:18px;color:var(--led);text-shadow:0 0 8px rgba(255,213,74,.7);border-left:1px solid rgba(255,255,255,.06)}
+td.n.ex{background:rgba(0,0,0,.15)}
+td.n.cur{animation:cur .7s steps(2) infinite}
+@keyframes cur{50%{background:rgba(255,213,74,.18)}}
+td.n.flash{animation:cellFlash .5s ease}
+@keyframes cellFlash{0%{background:#fff;color:#000;transform:scale(1.4)}100%{background:transparent}}
+td.R{font-size:22px;color:#fff;text-shadow:0 0 10px #fff;border-left:2px solid rgba(255,255,255,.3)}
+td.H{font-size:15px;color:#cfe;border-left:1px solid rgba(255,255,255,.1)}
+th:first-child{width:58px} th.RH{width:30px}
+tr.bat td.team{color:var(--led)}
+tr.bat td.team::before{content:"▶";font-size:9px;margin-right:2px}
+/* ---- カウント & 塁 ---- */
+.mid{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;background:#0a1028;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bso{display:grid;gap:8px}
+.bso div{display:flex;align-items:center;gap:8px;font-weight:900;font-size:18px}
+.bso b{width:18px;color:#aab}
+.bso i{width:22px;height:22px;border-radius:50%;background:#1d2340;box-shadow:inset 0 0 4px #000;display:inline-block;transition:all .1s}
+.bso .B i.on{background:#2bff6a;box-shadow:0 0 12px #2bff6a}
+.bso .S i.on{background:#ffd000;box-shadow:0 0 12px #ffd000}
+.bso .O i.on{background:#ff2d3d;box-shadow:0 0 12px #ff2d3d}
+#dia{width:150px;height:130px;display:block}
+#dia .base{fill:#2a3156;stroke:#56608e;stroke-width:1.5;transition:fill .15s}
+#dia .base.on{fill:var(--gold);stroke:#fff;filter:drop-shadow(0 0 6px var(--gold))}
+#dia .runner{fill:#fff;stroke:#1a3cff;stroke-width:3;transition:transform .18s linear}
+/* ---- 打者・実況 ---- */
+.batter{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+#batName{font-size:20px;font-weight:900}
+#batName small{font-size:12px;color:var(--dim);font-weight:400;margin-left:6px}
+#pitchInfo{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+#pitchInfo b{color:#fff;font-size:20px}
+.ticker{min-height:64px;background:#000;border:1px solid #1d2a55;border-radius:10px;padding:10px 12px;font-weight:900;font-size:17px;line-height:1.45;
+  display:flex;align-items:center}
+.ticker.big{font-size:22px;color:var(--gold);text-shadow:0 0 12px rgba(255,208,0,.6)}
+.ticker.red{color:#ff6a85}
+#hint{text-align:center;color:var(--dim);font-size:12px;margin-top:auto}
+/* ---- ゲージ ---- */
+#gauge{position:relative;height:110px;border-radius:14px;background:#0a1028;border:2px solid var(--gold);padding:12px;display:none;
+  box-shadow:0 0 30px rgba(255,208,0,.35)}
+#gauge.on{display:block;animation:gIn .2s ease}
+@keyframes gIn{from{transform:scale(.8);opacity:0}}
+#gTitle{text-align:center;font-weight:900;font-size:18px;margin-bottom:8px;animation:blink .35s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+#gBar{position:relative;height:40px;border-radius:8px;background:#2a2f4a;overflow:hidden}
+#gBar .z{position:absolute;top:0;bottom:0}
+#gMark{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 10px #fff,0 0 20px #fff;border-radius:3px}
+.glabels{display:flex;justify-content:center;gap:12px;font-size:10px;color:var(--dim);margin-top:6px}
+/* ---- チャンスカットイン ---- */
+#chance{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:9000;pointer-events:none;display:none;height:170px}
+#chance.on{display:block}
+#chance .band{position:absolute;inset:0;transform:skewY(-6deg);background:var(--c);box-shadow:0 0 60px var(--c);animation:band 1.6s ease forwards}
+#chance .band.rbw{background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff00,#00e5ff,#3d5cff,#c300ff,#ff004c);background-size:300% 100%;animation:band 1.6s ease forwards,rb .6s linear infinite}
+@keyframes rb{to{background-position:300% 0}}
+#chance .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:txt 1.6s ease forwards}
+#chance .main{font-size:clamp(34px,11vw,52px);font-weight:900;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;white-space:nowrap}
+#chance .sub{font-size:16px;font-weight:900;color:#000;background:#fff;padding:2px 12px;border-radius:4px;margin-top:4px}
+#chance .lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(255,255,255,.25) 30px 32px);animation:speed .2s linear infinite;transform:skewY(-6deg)}
+@keyframes speed{to{background-position:-64px 0}}
+@keyframes band{0%{transform:skewY(-6deg) scaleY(0)}10%{transform:skewY(-6deg) scaleY(1.1)}15%{transform:skewY(-6deg) scaleY(1)}88%{opacity:1}100%{transform:skewY(-6deg) scaleY(0);opacity:0}}
+@keyframes txt{0%{transform:translateX(110%)}14%{transform:translateX(-3%)}20%{transform:translateX(0)}85%{transform:translateX(-2%);opacity:1}100%{transform:translateX(-110%);opacity:0}}
+/* ---- 暗転 ---- */
+#black{position:fixed;inset:0;background:#000;z-index:8900;display:none;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff}
+#black.on{display:flex}
+/* ---- 画面 ---- */
+.screen{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;
+  background:radial-gradient(circle at 50% 25%,#1d2c6e 0%,#04070f 70%);overflow:auto}
+.screen.hide{display:none}
+.logo{font-size:46px;font-weight:900;line-height:1.05;-webkit-text-stroke:2px #000;paint-order:stroke fill;filter:drop-shadow(0 0 18px rgba(255,208,0,.6))}
+.sub{color:var(--dim);font-size:13px;margin:12px 0 22px;line-height:1.8;max-width:360px}
+.btn{appearance:none;border:none;border-radius:14px;padding:16px 26px;font-size:20px;font-weight:900;color:#000;background:linear-gradient(#ffe766,#ffb300);
+  box-shadow:0 6px 0 #a86f00,0 0 24px rgba(255,200,0,.4);cursor:pointer;min-width:240px;font-family:inherit;margin:6px 0;text-decoration:none;display:inline-block}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a86f00}
+.btn.ghost{background:#1b2350;color:#fff;box-shadow:0 6px 0 #0b1030}
+.toggles{display:flex;gap:10px;margin-top:16px}
+.tg{background:#121a40;border:1px solid var(--line);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-family:inherit;cursor:pointer}
+.tg.off{opacity:.45;text-decoration:line-through}
+a.back{position:absolute;top:12px;left:14px;color:var(--dim);font-size:13px;text-decoration:none}
+#rTitle{font-size:48px;font-weight:900;-webkit-text-stroke:2px #000;paint-order:stroke fill;margin-bottom:6px}
+#rBoard{width:100%;max-width:440px;margin:10px 0}
+.hl{background:#10173a;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;max-width:440px;margin-bottom:14px}
+.hl small{color:var(--dim)}
+.hl b{display:block;font-size:22px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:440px;margin-bottom:16px}
+.stats div{background:#121a40;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:11px;color:var(--dim)}
+.stats b{display:block;font-size:22px;color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <span id="innLabel">1回表</span>
+    <span class="badge" id="extraBadge">延長</span>
+    <span class="badge" id="tbBadge">タイブレーク</span>
+    <span id="drama"></span>
+  </div>
+
+  <div class="board" id="board"><table id="lineTable"></table></div>
+
+  <div class="mid">
+    <div class="bso">
+      <div class="B"><b>B</b><i></i><i></i><i></i></div>
+      <div class="S"><b>S</b><i></i><i></i></div>
+      <div class="O"><b>O</b><i></i><i></i></div>
+    </div>
+    <svg id="dia" viewBox="0 0 150 130">
+      <path d="M75 118 L135 64 L75 10 L15 64 Z" fill="#163d26" stroke="#2c6b45" stroke-width="2"/>
+      <rect class="base" id="b2" x="68" y="3" width="14" height="14" transform="rotate(45 75 10)"/>
+      <rect class="base" id="b3" x="8" y="57" width="14" height="14" transform="rotate(45 15 64)"/>
+      <rect class="base" id="b1" x="128" y="57" width="14" height="14" transform="rotate(45 135 64)"/>
+      <path d="M68 113 L82 113 L82 119 L75 125 L68 119 Z" fill="#fff"/>
+      <g id="runners"></g>
+    </svg>
+  </div>
+
+  <div class="batter">
+    <div id="batName">-</div>
+    <div id="pitchInfo"></div>
+  </div>
+  <div class="ticker" id="ticker">試合開始を待っています</div>
+
+  <div id="gauge">
+    <div id="gTitle">今だ！ タップ！</div>
+    <div id="gBar"><div id="gMark"></div></div>
+    <div class="glabels"><span style="color:#ff3355">■ 会心</span><span style="color:#ff9d00">■ ジャスト</span><span style="color:#ffe24a">■ 当てた</span></div>
+  </div>
+  <div id="hint">タップで早送り</div>
+</div>
+
+<div id="chance"><div class="band"></div><div class="lines"></div><div class="txt"><div class="main"></div><div class="sub"></div></div></div>
+<div id="black"></div>
+
+<div class="screen" id="title">
+  <a class="back" href="index.html">← メニュー</a>
+  <div class="logo fx-rainbow">ホームラン<br>劇場</div>
+  <div class="sub">9回・延長12回（10回からタイブレーク）の1試合。<br>
+    試合は自動で進み、<b style="color:#fff">「この球は打てる！」</b>のカットインが来たら勝負。<br>
+    ゲージを<b style="color:#ff3355">会心</b>で止めて逆転満塁ホームランを狙え！</div>
+  <button class="btn" id="startBtn">プレイボール！</button>
+  <div class="toggles">
+    <button class="tg" id="sndBtn">🔊 サウンド</button>
+    <button class="tg" id="vibBtn">📳 振動</button>
+  </div>
+  <div class="sub" style="font-size:12px;margin-top:16px">カットインの色＝期待度：
+    <b style="color:var(--blue)">青</b>＜<b style="color:var(--green)">緑</b>＜<b style="color:var(--red)">赤</b>＜<b style="color:var(--gold)">金</b>＜<b class="fx-rainbow">虹（確定）</b><br><span id="recLine"></span></div>
+</div>
+
+<div class="screen hide" id="result">
+  <div id="rTitle"></div>
+  <div class="board" id="rBoard"></div>
+  <div class="hl"><small>この試合のベストプレー</small><b id="rBest">-</b></div>
+  <div class="stats">
+    <div>安打<b id="rHits">0</b></div>
+    <div>本塁打<b id="rHr">0</b></div>
+    <div>チャンス成功<b id="rCh">0/0</b></div>
+  </div>
+  <button class="btn" id="againBtn">もう1試合</button>
+  <a class="btn ghost" href="index.html">メニューへ</a>
+  <div class="sub" id="rRec" style="margin-top:12px"></div>
+</div>
+
+<script src="fx.js"></script>
+<script>
+/* ================= 基本 ================= */
+const $ = (id) => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[(Math.random() * a.length) | 0];
+function weighted(obj) {
+  const e = Object.entries(obj).filter(([, w]) => w > 0); let s = e.reduce((a, [, w]) => a + w, 0), r = Math.random() * s;
+  for (const [k, w] of e) if ((r -= w) < 0) return k; return e[0][0];
+}
+const AWAY = '聖凰学院', HOME = '青葉高校';
+const LINEUP = [['佐藤', '中'], ['鈴木', '二'], ['高橋', '遊'], ['田中', '三'], ['伊藤', '一'], ['渡辺', '右'], ['山本', '左'], ['中村', '捕'], ['小林', '投']];
+const MAX_INN = 12, TB_FROM = 10;
+const LV_COL = ['', '#1e7bff', '#10b85a', '#e60033', '#ffb300', 'rainbow'];
+const LV_NAME = ['', '期待度 ★', '期待度 ★★', '期待度 ★★★', '期待度 ★★★★', '確定!!'];
+const TIERS = ['out', 'single', 'double', 'triple', 'hr'];
+
+const G = {};
+function newGame() {
+  Object.assign(G, {
+    inning: 1, half: 'top', outs: 0, balls: 0, strikes: 0, bases: [0, 0, 0],
+    line: { away: Array(MAX_INN).fill(null), home: Array(MAX_INN).fill(null) },
+    R: { away: 0, home: 0 }, H: { away: 0, home: 0 }, bi: 0, cbi: 0,
+    over: false, walkoff: false, best: null, chances: 0, chanceOk: 0, hr: 0, homeX: false,
+  });
+  runnerEls = [null, null, null];
+  $('runners').innerHTML = '';
+  renderAll();
+}
+
+/* ================= 描画 ================= */
+function renderBoard(target = $('lineTable'), forResult = false) {
+  const n = forResult ? Math.max(9, G.inning > 9 ? Math.min(G.inning, MAX_INN) : 9) : MAX_INN;
+  let h = '<tr><th></th>';
+  for (let i = 1; i <= n; i++) h += `<th class="${i > 9 ? 'ex' : ''}">${i}</th>`;
+  h += '<th class="RH">R</th><th class="RH">H</th></tr>';
+  for (const t of ['away', 'home']) {
+    const batting = !G.over && ((t === 'away' && G.half === 'top') || (t === 'home' && G.half === 'bot'));
+    h += `<tr class="${batting && !forResult ? 'bat' : ''}"><td class="team">${t === 'away' ? AWAY : HOME}</td>`;
+    for (let i = 0; i < n; i++) {
+      let v = G.line[t][i];
+      if (t === 'home' && G.homeX && i === G.xInning - 1) v = 'X';
+      const cur = !forResult && batting && i === G.inning - 1;
+      h += `<td class="n${i >= 9 ? ' ex' : ''}${cur ? ' cur' : ''}" id="${forResult ? '' : `c_${t}_${i}`}">${v === null ? '' : v}</td>`;
+    }
+    h += `<td class="R" id="${forResult ? '' : 'R_' + t}">${G.R[t]}</td><td class="H">${G.H[t]}</td></tr>`;
+  }
+  target.innerHTML = forResult ? `<table>${h}</table>` : h;
+}
+function renderCount() {
+  document.querySelectorAll('.B i').forEach((e, i) => e.classList.toggle('on', i < G.balls));
+  document.querySelectorAll('.S i').forEach((e, i) => e.classList.toggle('on', i < G.strikes));
+  document.querySelectorAll('.O i').forEach((e, i) => e.classList.toggle('on', i < G.outs));
+}
+function renderBases() { ['b1', 'b2', 'b3'].forEach((id, i) => $(id).classList.toggle('on', !!G.bases[i])); }
+function renderHead() {
+  $('innLabel').textContent = `${G.inning}回${G.half === 'top' ? '表' : '裏'}`;
+  $('extraBadge').classList.toggle('on', G.inning >= 10);
+  $('tbBadge').classList.toggle('on', G.inning >= TB_FROM);
+  const diff = G.R.home - G.R.away;
+  $('drama').textContent = G.half === 'bot' ? (diff < 0 ? `${-diff}点ビハインド` : diff === 0 ? '同点' : `${diff}点リード`) : '';
+  document.body.classList.toggle('hot', G.half === 'bot' && G.inning >= 7 && diff <= 0 && diff >= -4);
+}
+function renderAll() { renderBoard(); renderCount(); renderBases(); renderHead(); }
+function say(t, cls = '') { const k = $('ticker'); k.innerHTML = t; k.className = 'ticker ' + cls; }
+function setBatter() {
+  if (G.half === 'bot') {
+    const [n, p] = LINEUP[G.bi];
+    $('batName').innerHTML = `${G.bi + 1}番 ${n}<small>（${p}）${HOME}</small>`;
+  } else $('batName').innerHTML = `${G.cbi + 1}番<small>${AWAY}</small>`;
+}
+
+/* ================= 走者アニメ ================= */
+const POS = [[75, 118], [135, 64], [75, 10], [15, 64], [75, 118]];
+let runnerEls = [null, null, null];
+function mkRunner(at) {
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('r', 8); c.setAttribute('class', 'runner');
+  c.style.transform = `translate(${POS[at][0]}px,${POS[at][1]}px)`;
+  $('runners').appendChild(c); return c;
+}
+function placeRunner(el, p) { el.style.transform = `translate(${POS[p][0]}px,${POS[p][1]}px)`; }
+function clearRunners() { $('runners').innerHTML = ''; runnerEls = [null, null, null]; G.bases = [0, 0, 0]; renderBases(); }
+function setRunners(arr) { clearRunners(); arr.forEach((v, i) => { if (v) { G.bases[i] = 1; runnerEls[i] = mkRunner(i + 1); } }); renderBases(); }
+
+// 全員 n 塁進塁（打者含む）。得点ごとに onRun()
+async function advance(n, withBatter, fast) {
+  const team = G.half === 'top' ? 'away' : 'home';
+  // 走者リスト: {el,p}
+  let rs = [];
+  for (let i = 2; i >= 0; i--) if (G.bases[i]) rs.push({ el: runnerEls[i], p: i + 1 });
+  if (withBatter) rs.push({ el: mkRunner(0), p: 0 });
+  let runs = 0;
+  for (let s = 0; s < n; s++) {
+    for (const r of rs) {
+      if (r.p >= 4) continue;
+      r.p++; placeRunner(r.el, r.p);
+    }
+    await FX.wait(fast ? 90 : 190);
+    for (const r of rs) if (r.p === 4 && !r.scored) {
+      r.scored = true; runs++;
+      setTimeout(() => r.el.remove(), 150);
+      await scoreRun(team, fast);
+    }
+  }
+  G.bases = [0, 0, 0]; runnerEls = [null, null, null];
+  for (const r of rs) if (r.p >= 1 && r.p <= 3) { G.bases[r.p - 1] = 1; runnerEls[r.p - 1] = r.el; }
+  renderBases();
+  return runs;
+}
+// 押し出し等の強制進塁
+async function forceAdvance(fast) {
+  const team = G.half === 'top' ? 'away' : 'home';
+  let runs = 0;
+  if (G.bases[0] && G.bases[1] && G.bases[2]) { runnerEls[2].remove(); runs++; }
+  if (G.bases[0] && G.bases[1]) { runnerEls[2] = runnerEls[1]; placeRunner(runnerEls[2], 3); G.bases[2] = 1; }
+  if (G.bases[0]) { runnerEls[1] = runnerEls[0]; placeRunner(runnerEls[1], 2); G.bases[1] = 1; }
+  runnerEls[0] = mkRunner(0); await FX.wait(30); placeRunner(runnerEls[0], 1); G.bases[0] = 1;
+  renderBases(); await FX.wait(fast ? 100 : 200);
+  if (runs) await scoreRun(team, fast);
+  return runs;
+}
+async function scoreRun(team, fast) {
+  const i = G.inning - 1;
+  G.line[team][i] = (G.line[team][i] || 0) + 1; G.R[team]++;
+  const c = $(`c_${team}_${i}`), R = $('R_' + team);
+  if (c) { c.textContent = G.line[team][i]; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+  if (R) { R.textContent = G.R[team]; }
+  if (team === 'home') { FX.S.coin(); FX.vib('good'); } else FX.S.tick();
+  if (team === 'home' && G.inning >= 9 && G.R.home > G.R.away) G.walkoff = true;
+  renderHead();
+  await FX.wait(fast ? 60 : 160);
+}
+
+/* ================= 早送り可能ウェイト ================= */
+let skipper = null;
+function pause(ms) {
+  return new Promise(r => { const t = setTimeout(() => { skipper = null; r(); }, ms); skipper = () => { clearTimeout(t); skipper = null; r(); }; });
+}
+
+/* ================= 試合進行 ================= */
+async function playGame() {
+  for (G.inning = 1; G.inning <= MAX_INN; G.inning++) {
+    await halfInning('top');
+    if (G.inning >= 9 && G.R.home > G.R.away) { G.homeX = true; G.xInning = G.inning; return endGame('win'); }
+    await halfInning('bot');
+    if (G.walkoff) return endGame('sayonara');
+    if (G.inning >= 9 && G.R.away > G.R.home) return endGame('lose');
+  }
+  endGame('draw');
+}
+
+async function halfInning(half) {
+  G.half = half; G.outs = 0; G.balls = 0; G.strikes = 0;
+  clearRunners();
+  const tb = G.inning >= TB_FROM;
+  renderAll();
+  const team = half === 'top' ? 'away' : 'home';
+  G.line[team][G.inning - 1] = 0; renderBoard();
+  if (G.inning === 10 && half === 'top') {
+    FX.cutin('延長戦突入！ タイブレーク', '#1a3cff', 1500); FX.S.levelUp(); FX.vib('great'); await FX.wait(1500);
+  }
+  if (tb) { setRunners([1, 1, 0]); say(`タイブレーク：無死一、二塁から${half === 'top' ? '相手' : '攻撃'}開始`); await pause(900); }
+  if (half === 'top') { await cpuHalf(); }
+  else {
+    say(`${G.inning}回裏、${HOME}の攻撃`);
+    await pause(700);
+    while (G.outs < 3 && !G.walkoff) await plateAppearance();
+  }
+  if (!G.walkoff) {
+    say(`${G.inning}回${half === 'top' ? '表' : '裏'} 終了 ── ${G.line[team][G.inning - 1]}点`);
+    await pause(800);
+  }
+}
+
+/* ---------- 相手の攻撃（高速シミュレーション） ---------- */
+async function cpuHalf() {
+  const diff = G.R.home - G.R.away;
+  let agg = 1;
+  if (diff > 0) agg = 1.5; else if (diff <= -3) agg = 0.55; else if (diff < 0) agg = 0.85;
+  if (G.inning >= 9 && diff < 0) agg *= 0.8;
+  let guard = 0;
+  while (G.outs < 3 && guard++ < 14) {
+    setBatter();
+    G.balls = 0; G.strikes = 0; renderCount();
+    // カウント演出（チカチカ）
+    for (let p = 0; p < 2; p++) { if (Math.random() < 0.5) G.balls = Math.min(3, G.balls + 1); else G.strikes = Math.min(2, G.strikes + 1); renderCount(); FX.S.tick(); await pause(90); }
+    const res = weighted({ out: 66, k: 14, bb: 8 * agg, single: 15 * agg, double: 5 * agg, triple: 1 * agg, hr: 2.2 * agg });
+    G.cbi = (G.cbi + 1) % 9;
+    G.balls = 0; G.strikes = 0; renderCount();
+    if (res === 'out' || res === 'k') {
+      G.outs++; renderCount();
+      say(`相手打者、${res === 'k' ? '三振' : pick(['セカンドゴロ', 'ライトフライ', 'ショートゴロ', 'センターフライ'])}。${G.outs}アウト`);
+      FX.S.mitt();
+    } else if (res === 'bb') {
+      say('相手打者、フォアボール'); await forceAdvance(true);
+    } else {
+      const n = { single: 1, double: 2, triple: 3, hr: 4 }[res];
+      G.H.away++;
+      const before = G.R.away;
+      await advance(n, true, true);
+      const r = G.R.away - before;
+      say(`相手打者、${{ single: 'ヒット', double: 'ツーベース', triple: 'スリーベース', hr: 'ホームラン' }[res]}${r ? `… <span style="color:#ff6a85">${r}点</span>` : ''}`, r ? 'red' : '');
+      if (r) { FX.S.down(); FX.vib([80]); FX.shake($('board'), 4, 250); }
+      renderBoard();
+    }
+    await pause(420);
+  }
+}
+
+/* ---------- 自チームの打席 ---------- */
+function situation() {
+  const diff = G.R.home - G.R.away;
+  const risp = G.bases[1] || G.bases[2], loaded = G.bases.every(Boolean);
+  const late = G.inning >= 7, behind = diff < 0, close = diff <= 0 && diff >= -4;
+  return { diff, risp, loaded, late, behind, close };
+}
+async function plateAppearance() {
+  setBatter();
+  G.balls = 0; G.strikes = 0; renderCount();
+  const s = situation();
+  const clean = G.bi >= 2 && G.bi <= 4;
+  let pCh = 0.14 + (s.risp ? 0.14 : 0) + (s.loaded ? 0.28 : 0) + (s.late && s.close ? 0.18 : 0) + (G.inning >= 9 && s.diff <= 0 ? 0.2 : 0) + (clean ? 0.07 : 0);
+  if (G.inning >= TB_FROM) pCh += 0.15;
+  const chance = Math.random() < Math.min(0.88, pCh);
+  // 状況煽り
+  if (s.loaded && s.close) { await dramaBanner(s.behind ? (Math.abs(s.diff) <= 4 ? '一打逆転の大チャンス!!' : '満塁のチャンス!') : '満塁!!'); }
+  else if (s.risp && s.late && s.close) { await dramaBanner(s.behind && s.diff === -1 ? '一打同点のチャンス!' : 'チャンス到来!'); }
+  say(`${G.bi + 1}番 ${LINEUP[G.bi][0]}、打席に入ります`);
+  await pause(450);
+  const chanceAt = chance ? (Math.random() * 3) | 0 : 99;
+  let pitchNo = 0, result = null;
+  while (!result) {
+    if (pitchNo === chanceAt) {
+      result = await chancePitch(s);
+    } else {
+      result = await autoPitch();
+    }
+    pitchNo++;
+  }
+  G.bi = (G.bi + 1) % 9;
+  stopTheme();
+  await pause(result === 'big' ? 300 : 650);
+}
+
+async function autoPitch() {
+  const sp = Math.round(rnd(128, 152)), kind = pick(['ストレート', 'スライダー', 'カーブ', 'フォーク', 'チェンジアップ', 'ストレート']);
+  $('pitchInfo').innerHTML = `<b>${kind === 'ストレート' ? sp : sp - 15}</b> km/h ${kind}`;
+  await pause(320);
+  const r = weighted({ ball: 36, strike: 26, foul: 16, inplay: 20 });
+  if (r === 'ball') {
+    G.balls++; renderCount(); FX.S.tick();
+    if (G.balls >= 4) {
+      say('フォアボール！ 一塁へ'); FX.S.select();
+      const before = { ...G.R };
+      const runs = await forceAdvance(false);
+      if (runs) { say('押し出し！ 1点'); await hitFanfare('押し出し', runs, before); }
+      return 'bb';
+    }
+    say(`ボール。カウント ${G.balls}-${G.strikes}`);
+  } else if (r === 'strike') {
+    G.strikes++; renderCount(); FX.S.mitt();
+    if (G.strikes >= 3) { return await strikeOut(pick(['空振り三振', '見逃し三振'])); }
+    say(`ストライク。カウント ${G.balls}-${G.strikes}`);
+  } else if (r === 'foul') {
+    if (G.strikes < 2) G.strikes++; renderCount(); FX.S.bat(0.4);
+    say(`ファウル。カウント ${G.balls}-${G.strikes}`);
+  } else {
+    const clean = G.bi >= 2 && G.bi <= 4 ? 1.3 : 1;
+    const t = weighted({ out: 64, single: 22, double: 7 * clean, triple: 1.5, hr: 2 * clean });
+    return await batted(t, false);
+  }
+  await pause(260);
+  return null;
+}
+async function strikeOut(txt) {
+  G.outs++; G.balls = 0; G.strikes = 0; renderCount();
+  say(`${txt}… ${G.outs}アウト`); FX.S.down(); FX.vib([60]);
+  return 'out';
+}
+
+// 打球処理（auto / chance 共通）
+async function batted(t, fromChance, grade) {
+  const team = 'home';
+  if (t === 'out') {
+    const s = situation();
+    if (G.bases[0] && G.outs < 2 && Math.random() < 0.18) {
+      // 併殺
+      G.outs += 2; runnerEls[0].remove(); runnerEls[0] = null; G.bases[0] = 0; renderBases(); renderCount();
+      say('痛恨のゲッツー… ' + G.outs + 'アウト'); FX.S.down(); FX.vib([100]);
+      return 'out';
+    }
+    if (G.bases[2] && G.outs < 2 && Math.random() < 0.3) {
+      G.outs++; renderCount();
+      say('犠牲フライ！ 三塁ランナー生還');
+      runnerEls[2].remove(); runnerEls[2] = null; G.bases[2] = 0; renderBases();
+      const before = { ...G.R };
+      await scoreRun(team, false);
+      await hitFanfare('犠牲フライ', 1, before);
+      return 'out';
+    }
+    G.outs++; renderCount();
+    say(`${fromChance && grade === 'kaishin' ? '会心の当たりも… 好捕に阻まれた！' : pick(['ショートゴロ', 'レフトフライ', 'セカンドライナー', 'サードゴロ', 'センターフライ'])}… ${G.outs}アウト`);
+    FX.S.mitt(); FX.vib([50]);
+    return 'out';
+  }
+  const n = { single: 1, double: 2, triple: 3, hr: 4 }[t];
+  const before = { ...G.R }, wasLoaded = G.bases.every(Boolean), onBase = G.bases.filter(Boolean).length;
+  G.H.home++; renderBoard();
+  if (t === 'hr') G.hr++;
+  if (fromChance && (t === 'hr' || t === 'triple' || t === 'double')) {
+    say(t === 'hr' ? '打球は高々と舞い上がった…！ 伸びる…伸びる…！' : '鋭い打球が外野の間を破る…！', 'big');
+    FX.S.drumroll(t === 'hr' ? 1.6 : 0.8); FX.S.crowd(t === 'hr' ? 2.4 : 1.4, 0.25);
+    await FX.wait(t === 'hr' ? 1600 : 800);
+  } else FX.S.bat(0.7);
+  if (t === 'hr') { FX.flash('#fff', 400, 1); FX.S.bat(1.3); }
+  const runs = await advance(n, true, false);
+  await hitFanfare(t, runs, before, { wasLoaded, onBase, fromChance });
+  return fromChance ? 'big' : 'hit';
+}
+
+/* ================= チャンス演出 ================= */
+let themeT = null;
+function startTheme() {
+  stopTheme(); let i = 0;
+  const mel = [0, 0, 4, 7, 7, 4, 9, 7, 12, 12, 9, 7, 4, 7, 12, 14];
+  themeT = setInterval(() => {
+    const n = mel[i % mel.length];
+    FX.tone(440 * Math.pow(2, (n + 3) / 12), 0.13, { type: 'square', vol: 0.06 });
+    FX.tone(220 * Math.pow(2, (n + 3) / 12), 0.13, { type: 'sawtooth', vol: 0.03 });
+    if (i % 4 === 0) FX.noise(0.06, { vol: 0.12, freq: 200, type: 'lowpass' });
+    i++;
+  }, 170);
+}
+function stopTheme() { clearInterval(themeT); themeT = null; }
+
+async function dramaBanner(text) {
+  FX.cutin(text, '#b0002a', 1300);
+  FX.S.heartbeat(); FX.vib('heartbeat');
+  startTheme();
+  await FX.wait(1300);
+}
+function showChance(lv, main, sub) {
+  const el = $('chance');
+  const band = el.querySelector('.band');
+  band.className = 'band' + (lv === 5 ? ' rbw' : '');
+  el.style.setProperty('--c', LV_COL[lv] === 'rainbow' ? '#fff' : LV_COL[lv]);
+  el.querySelector('.main').textContent = main;
+  el.querySelector('.sub').textContent = sub;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1600);
+}
+
+function chanceLevel(s) {
+  const ds = (s.loaded ? 2 : 0) + (s.behind && s.late ? 2 : 0) + (G.inning >= 9 ? 1 : 0) + (s.risp ? 1 : 0);
+  const w = { 1: Math.max(4, 36 - 6 * ds), 2: Math.max(6, 30 - 3 * ds), 3: 22 + ds, 4: 9 + 3 * ds, 5: 3 + 1.6 * ds };
+  return +weighted(w);
+}
+const POT = {
+  1: { out: 22, single: 60, double: 18 },
+  2: { out: 8, single: 32, double: 40, triple: 10, hr: 10 },
+  3: { single: 10, double: 28, triple: 14, hr: 48 },
+  4: { double: 8, triple: 7, hr: 85 },
+  5: { hr: 100 },
+};
+
+async function chancePitch(s, retry = 0) {
+  G.chances += retry ? 0 : 1;
+  let lv = retry ? Math.max(1, s._lv - (Math.random() < 0.3 ? 1 : 0)) : chanceLevel(s);
+  s._lv = lv;
+  const pot = weighted(POT[lv]);
+  const promote = !retry && lv >= 3 && lv < 5 && Math.random() < 0.3;
+  const freeze = !retry && lv === 5 && Math.random() < 0.5;
+  if (!themeT) startTheme();
+
+  if (freeze) {
+    stopTheme();
+    const b = $('black'); b.textContent = ''; b.classList.add('on');
+    FX.S.freeze(); FX.vib([400]);
+    await FX.wait(700); b.textContent = '・・・'; await FX.wait(800);
+    b.classList.remove('on');
+    FX.strobe(10, 55); FX.S.kyuin(); FX.vib('jackpot'); FX.shake($('app'), 12);
+    startTheme();
+  }
+  const shown = promote ? lv - 2 : lv;
+  const mainTxt = retry ? 'まだだ！次の球も狙える！' : 'この球は打てる！';
+  showChance(shown, mainTxt, LV_NAME[shown]);
+  chanceSfx(shown);
+  await FX.wait(promote ? 1100 : 1500);
+  if (promote) {
+    showChance(lv, lv >= 4 ? '絶好球だ!!!' : '甘い球が来た!!', LV_NAME[lv]);
+    FX.S.kyuin(); FX.flash(LV_COL[lv], 300, 0.6); FX.vib('big');
+    await FX.wait(1400);
+  }
+  const sp = Math.round(rnd(140, 158));
+  $('pitchInfo').innerHTML = `<b>${sp}</b> km/h ストレート`;
+  say('ピッチャー、投げた！', 'big');
+  const grade = await gauge(lv);
+  if (grade === 'kaishin') G.chanceOk++;
+  // ---- 判定 ----
+  let t;
+  if (grade === 'kaishin') t = pot;
+  else if (grade === 'just') { const i = TIERS.indexOf(pot); t = lv === 5 ? 'hr' : i <= 1 ? pot : TIERS[i - 1]; }
+  else if (grade === 'touch') {
+    if (Math.random() < 0.55) { // ファウル
+      if (G.strikes < 2) G.strikes++; renderCount();
+      FX.S.bat(0.5); FX.vib('tap');
+      say(`惜しい！ ファウル。カウント ${G.balls}-${G.strikes}`);
+      await FX.wait(700);
+      return Math.random() < 0.65 ? await chancePitch(s, retry + 1) : null;
+    }
+    t = TIERS.indexOf(pot) >= 3 && Math.random() < 0.5 ? 'single' : 'out';
+  } else {
+    G.strikes++; renderCount();
+    FX.S.swingMiss(); FX.vib([120]);
+    if (G.strikes >= 3) return await strikeOut(grade === 'none' ? '見逃し三振' : '空振り三振');
+    say(grade === 'none' ? `見逃した… カウント ${G.balls}-${G.strikes}` : `空振り！ カウント ${G.balls}-${G.strikes}`, 'red');
+    await FX.wait(700);
+    return Math.random() < 0.6 ? await chancePitch(s, retry + 1) : null;
+  }
+  // ---- 会心演出 ----
+  if (grade === 'kaishin' && t !== 'out') {
+    stopTheme();
+    FX.flash('#fff', 250, 1); FX.S.bat(1.4); FX.vib('big');
+    $('app').animate([{ filter: 'brightness(3) saturate(0)' }, { filter: 'none' }], { duration: 220 });
+    await FX.wait(160);
+    FX.pop('会心の当たり!!!', { color: '#ff3355', glow: '#ff9d00', size: 50, dur: 1300 });
+    FX.shake($('app'), 10, 400);
+    await FX.wait(900);
+  } else if (grade === 'just') { FX.S.bat(1); FX.pop('ジャストミート!', { color: '#ff9d00', size: 40, dur: 900 }); FX.vib('great'); await FX.wait(500); }
+  else FX.S.bat(0.6);
+  return await batted(t, true, grade);
+}
+function chanceSfx(lv) {
+  if (lv >= 4) { FX.S.kyuin(); FX.vib('big'); FX.flash(lv === 5 ? '#fff' : '#ffd000', 300, 0.5); if (lv === 5) FX.strobe(6, 60); }
+  else if (lv === 3) { FX.S.levelUp(); FX.vib('great'); FX.shake($('app'), 5, 250); }
+  else { FX.S.select(); FX.vib('good'); FX.S.whoosh(0.4); }
+}
+
+// タイミングゲージ：会心 / ジャスト / 当てた / 空振り / 見逃し
+let gaugeHit = null;
+function gauge(lv) {
+  const wide = lv >= 4 ? 1.5 : lv === 3 ? 1.2 : 1;
+  const Z = { k: 0.07 * wide, j: 0.2 * wide, t: 0.38 * wide };
+  const bar = $('gBar');
+  bar.querySelectorAll('.z').forEach(e => e.remove());
+  const zone = (w, c) => { const d = document.createElement('div'); d.className = 'z'; d.style.left = (50 - w * 50) + '%'; d.style.width = (w * 100) + '%'; d.style.background = c; bar.insertBefore(d, $('gMark')); };
+  zone(Z.t, '#ffe24a'); zone(Z.j, '#ff9d00'); zone(Z.k, lv === 5 ? 'linear-gradient(90deg,#ff004c,#ffe600,#00e5ff,#c300ff)' : '#ff3355');
+  const g = $('gauge'); g.classList.add('on'); $('hint').style.visibility = 'hidden';
+  g.style.borderColor = LV_COL[lv] === 'rainbow' ? '#fff' : LV_COL[lv];
+  const speed = (lv >= 4 ? 1.1 : 1.45) * rnd(0.9, 1.15); // 往復/秒
+  const t0 = performance.now(), limit = 3400;
+  return new Promise(res => {
+    let x = -1, raf;
+    const loop = (t) => {
+      const el = (t - t0) / 1000;
+      const ph = (el * speed * 2 + 0.0) % 2; // 0..2
+      x = ph < 1 ? -1 + ph * 2 : 1 - (ph - 1) * 2; // 三角波
+      $('gMark').style.left = ((x + 1) / 2 * 100) + '%';
+      if (t - t0 > limit) return done('none');
+      raf = requestAnimationFrame(loop);
+    };
+    function done(gr) {
+      cancelAnimationFrame(raf); gaugeHit = null;
+      setTimeout(() => { g.classList.remove('on'); $('hint').style.visibility = ''; }, 350);
+      res(gr);
+    }
+    gaugeHit = () => { const a = Math.abs(x); done(a <= Z.k ? 'kaishin' : a <= Z.j ? 'just' : a <= Z.t ? 'touch' : 'miss'); };
+    raf = requestAnimationFrame(loop);
+  });
+}
+
+/* ================= 安打の命名と演出 ================= */
+async function hitFanfare(t, runs, before, info = {}) {
+  const after = G.R;
+  const bDiff = before ? before.home - before.away : 0, aDiff = after.home - after.away;
+  const walkoff = G.walkoff;
+  let pre = '';
+  if (before && runs > 0) {
+    if (bDiff < 0 && aDiff > 0) pre = '逆転';
+    else if (bDiff < 0 && aDiff === 0) pre = '同点';
+    else if (bDiff === 0 && aDiff > 0 && !walkoff) pre = '勝ち越し';
+  }
+  if (walkoff) pre += 'サヨナラ';
+  let name;
+  if (t === 'hr') name = info.wasLoaded ? '満塁ホームラン' : runs === 3 ? 'スリーランホームラン' : runs === 2 ? 'ツーランホームラン' : 'ソロホームラン';
+  else if (t === '押し出し' || t === '犠牲フライ') name = t;
+  else {
+    const base = { single: 'ヒット', double: 'ツーベース', triple: 'スリーベース' }[t];
+    name = runs > 0 ? (t === 'single' ? 'タイムリー' : 'タイムリー' + base) : base;
+    if (runs >= 2 && t !== 'single') name = `${runs}点${name}`;
+    else if (runs >= 2) name = `${runs}点タイムリー`;
+  }
+  const full = pre + name;
+  // 演出強度
+  let power = (t === 'hr' ? 3 : t === 'triple' ? 2 : t === 'double' ? 1.5 : 1) + (info.wasLoaded && t === 'hr' ? 2 : 0)
+    + (pre.includes('逆転') ? 2 : pre.includes('同点') || pre.includes('勝ち越し') ? 1 : 0) + (walkoff ? 3 : 0) + (runs >= 2 ? 0.5 : 0);
+  if (runs === 0 && t !== 'hr') power = Math.min(power, 1);
+  if (!G.best || power > G.best.power) G.best = { name: full, power, inning: G.inning };
+
+  const big = power >= 5;
+  say((big ? '💥 ' : '') + full + (runs ? `！ ${runs}点！` : '！'), 'big');
+  const app = $('app');
+  if (power >= 7) {
+    $('board').classList.add('rb');
+    FX.flash('#fff', 600, 1); FX.strobe(14, 55); FX.shake(app, 18, 900);
+    FX.pop(full.replace(/(ホームラン|タイムリー.*|ヒット)$/, '<br>$1') + '!!', { rainbow: true, size: 48, dur: 3000 });
+    FX.S.fanfare(3); FX.S.kyuin(); setTimeout(() => FX.S.fanfare(3), 1200);
+    FX.vib([200, 80, 200, 80, 200, 80, 600]);
+    FX.fireworks(12, 'rainbow'); FX.confettiRain(260, 'rainbow');
+    FX.S.crowd(3.5, 0.35);
+    await FX.wait(3200);
+    $('board').classList.remove('rb');
+  } else if (power >= 4) {
+    FX.flash('#fff', 400, 0.9); FX.strobe(8, 60); FX.shake(app, 12, 600);
+    FX.pop(full.length > 7 ? full.replace(/(ホームラン)$/, '<br>$1') + '!!' : full + '!!', { color: '#ffd000', size: 50, dur: 2400 });
+    FX.S.fanfare(3); FX.vib('jackpot');
+    FX.fireworks(6, 'gold'); FX.confettiRain(140, 'gold');
+    FX.S.crowd(2.5, 0.3);
+    await FX.wait(2400);
+  } else if (power >= 2) {
+    FX.pop(full + '!', { color: '#ff3355', size: 44, dur: 1500 });
+    FX.S.fanfare(2); FX.vib('great'); FX.shake(app, 6);
+    FX.burst(innerWidth / 2, innerHeight * 0.4, { count: 70, colors: 'red', speed: 10 });
+    await FX.wait(1300);
+  } else {
+    FX.pop(full + '!', { color: '#3da5ff', size: 40, dur: 1100 });
+    FX.S.fanfare(1); FX.vib('good');
+    FX.burst(innerWidth / 2, innerHeight * 0.4, { count: 35, colors: 'blue', speed: 7 });
+    await FX.wait(800);
+  }
+  if (runs) FX.floatText(`+${runs}点`, innerWidth / 2, innerHeight * 0.22, '#ffd000', 40);
+  renderBoard();
+}
+
+/* ================= 試合終了 ================= */
+async function endGame(kind) {
+  G.over = true; stopTheme(); renderBoard(); renderHead();
+  await FX.wait(kind === 'sayonara' ? 1400 : 800);
+  const T = { sayonara: ['サヨナラ勝ち!!', true, '#ffd000'], win: ['勝利！', false, '#ffd000'], lose: ['敗戦…', false, '#8c97c2'], draw: ['引き分け', false, '#fff'] }[kind];
+  const rt = $('rTitle'); rt.textContent = T[0]; rt.className = T[1] ? 'fx-rainbow' : ''; rt.style.color = T[1] ? '' : T[2];
+  renderBoard($('rBoard'), true);
+  $('rBest').textContent = G.best ? `${G.best.inning}回 ${G.best.name}` : 'なし';
+  $('rHits').textContent = G.H.home; $('rHr').textContent = G.hr; $('rCh').textContent = `${G.chanceOk}/${G.chances}`;
+  let rec = { w: 0, l: 0, d: 0 }; try { rec = JSON.parse(localStorage.getItem('bb_rec')) || rec; } catch (e) {}
+  rec[kind === 'lose' ? 'l' : kind === 'draw' ? 'd' : 'w']++;
+  try { localStorage.setItem('bb_rec', JSON.stringify(rec)); } catch (e) {}
+  $('rRec').textContent = `通算成績 ${rec.w}勝 ${rec.l}敗 ${rec.d}分`;
+  $('result').classList.remove('hide');
+  if (kind === 'sayonara' || kind === 'win') { FX.S.fanfare(3); FX.vib('jackpot'); FX.confettiRain(kind === 'sayonara' ? 200 : 100); FX.fireworks(kind === 'sayonara' ? 8 : 4); }
+  else FX.S.down();
+}
+
+/* ================= 入力 ================= */
+function onTap(e) {
+  if (!$('title').classList.contains('hide') || !$('result').classList.contains('hide')) return;
+  FX.unlock();
+  if (gaugeHit) { gaugeHit(); return; }
+  if (skipper) skipper();
+}
+document.addEventListener('pointerdown', onTap);
+addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); onTap(e); } });
+
+function syncToggles() {
+  $('sndBtn').classList.toggle('off', FX.muted);
+  $('vibBtn').classList.toggle('off', !FX.vibOn || !FX.canVibrate);
+}
+$('sndBtn').onclick = () => { FX.unlock(); FX.setMuted(!FX.muted); syncToggles(); FX.S.select(); };
+$('vibBtn').onclick = () => { FX.setVib(!FX.vibOn); syncToggles(); FX.vib('great'); };
+$('startBtn').onclick = () => {
+  FX.unlock(); FX.S.fanfare(1); FX.vib('great');
+  $('title').classList.add('hide');
+  newGame();
+  FX.cutin('⚾ PLAY BALL ⚾', '#e60033', 1300);
+  setTimeout(playGame, 1300);
+};
+$('againBtn').onclick = () => { $('result').classList.add('hide'); $('startBtn').onclick(); };
+try { const r = JSON.parse(localStorage.getItem('bb_rec')); if (r) $('recLine').textContent = `通算 ${r.w}勝 ${r.l}敗 ${r.d}分`; } catch (e) {}
+syncToggles();
+newGame();
+</script>
+</body>
+</html>

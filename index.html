@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060914">
+<title>ドパミン・アーケード</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#24307a,#060914 65%);color:#fff;
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
+h1{font-size:38px;font-weight:900;margin:10px 0 4px;text-align:center;line-height:1.1}
+p{color:#8e98c8;font-size:13px;margin:0 0 28px;text-align:center}
+.cards{display:grid;gap:16px;width:100%;max-width:440px}
+a.card{display:block;text-decoration:none;color:#fff;border-radius:18px;padding:22px 20px;position:relative;overflow:hidden;
+  border:2px solid rgba(255,255,255,.15);transition:transform .12s}
+a.card:active{transform:scale(.97)}
+a.card .em{font-size:44px}
+a.card h2{margin:6px 0 4px;font-size:24px}
+a.card span{font-size:13px;opacity:.85;line-height:1.6}
+.bb{background:linear-gradient(135deg,#0a5a2e,#13361f 60%,#0b1a10)}
+.st{background:linear-gradient(135deg,#3a1a8b,#1a1748 60%,#0b0d24)}
+a.card::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+  transform:skewX(-20deg);animation:shine 2.6s infinite}
+@keyframes shine{to{left:130%}}
+.fx-rainbow{background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff00,#00e5ff,#3d5cff,#c300ff,#ff004c);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:rb 2s linear infinite}
+@keyframes rb{to{background-position:300% 0}}
+</style>
+</head>
+<body>
+<h1 class="fx-rainbow">ドパミン<br>アーケード</h1>
+<p>音・振動・光の演出つきミニゲーム（スマホ推奨・音ON推奨）</p>
+<div class="cards">
+  <a class="card bb" href="baseball.html"><div class="em">⚾</div><h2>ホームラン劇場</h2>
+    <span>タイミングよくタップして打て！予告色・フリーズ・昇格演出で大当たりを狙う3イニング勝負</span></a>
+  <a class="card st" href="study.html"><div class="em">📝</div><h2>偏差値ブースター</h2>
+    <span>共テ倫理の一問一答20問。正解するほど偏差値が上がり、判定ランプがビコビコ光る</span></a>
+</div>
+</body>
+</html>
