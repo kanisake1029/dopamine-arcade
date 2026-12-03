@@ -217,7 +217,7 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _ticker = createTicker((el) {
-      final dt = ((el - _last).inMicroseconds / 1e6).clamp(0.0, .05);
+      final dt = ((el - _last).inMicroseconds / 1e6).clamp(0.0, .25);
       _last = el;
       fx._update(dt);
       setState(() {});

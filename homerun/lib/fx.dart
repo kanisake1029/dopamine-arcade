@@ -1,0 +1,455 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:vibration/vibration.dart';
+
+import 'theme.dart';
+
+class Settings {
+  static bool sound = true, vib = true, autoStop = false, fast = false;
+}
+
+/* =================== 音 =================== */
+class Sfx {
+  static final List<AudioPlayer> _pool = [];
+  static int _i = 0;
+
+  static void init() {
+    for (var k = 0; k < 8; k++) {
+      final p = AudioPlayer();
+      p.setReleaseMode(ReleaseMode.stop);
+      _pool.add(p);
+    }
+  }
+
+  static Future<void> play(String name, {double vol = 1}) async {
+    if (!Settings.sound || _pool.isEmpty) return;
+    try {
+      final p = _pool[_i++ % _pool.length];
+      await p.stop();
+      await p.play(AssetSource('sfx/$name.wav'), volume: vol, mode: PlayerMode.lowLatency);
+    } catch (_) {}
+  }
+
+  // ---- ループBGM ----
+  static final AudioPlayer _bgm = AudioPlayer();
+  static String? _bgmName;
+  static Future<void> bgm(String? name, {double vol = .55}) async {
+    if (name == _bgmName) return;
+    _bgmName = name;
+    try {
+      await _bgm.stop();
+      if (name == null || !Settings.sound) return;
+      await _bgm.setReleaseMode(ReleaseMode.loop);
+      await _bgm.play(AssetSource('sfx/$name.wav'), volume: vol);
+    } catch (_) {}
+  }
+
+  static void ding(int step) => play('ding${step.clamp(0, 14)}');
+  static void tick() => play('tick', vol: .5);
+  static void roulette(int i) => play('roulette${i % 4}', vol: .6);
+  static void select() => play('select', vol: .7);
+}
+
+/* =================== 振動 =================== */
+class Hap {
+  static bool? _has;
+  static Future<void> _pattern(List<int> p) async {
+    if (!Settings.vib) return;
+    try {
+      if (_has == null) {
+        final r = await Vibration.hasVibrator();
+        _has = r == true;
+      }
+      if (_has!) {
+        Vibration.vibrate(pattern: p);
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+    } catch (_) {}
+  }
+
+  static void tap() {
+    if (Settings.vib) HapticFeedback.selectionClick();
+  }
+
+  static void good() => _pattern([0, 30]);
+  static void great() => _pattern([0, 30, 40, 30]);
+  static void big() => _pattern([0, 60, 40, 60, 40, 120]);
+  static void jackpot() => _pattern([0, 100, 50, 100, 50, 100, 50, 300]);
+  static void bad() => _pattern([0, 220]);
+  static void heartbeat() => _pattern([0, 40, 120, 60]);
+}
+
+/* =================== 画面演出 =================== */
+class _P {
+  double x, y, vx, vy, g, life, max, size, rot, vr;
+  Color c;
+  int shape; // 0 confetti 1 spark 2 star
+  _P(this.x, this.y, this.vx, this.vy, this.g, this.life, this.c, this.size, this.rot, this.vr, this.shape) : max = life;
+}
+
+class _Txt {
+  final String text;
+  final String? sub;
+  final Color color;
+  final double size;
+  final bool rainbow;
+  final int kind; // 0 pop, 1 float, 2 cutin
+  final Offset? pos;
+  final Color band;
+  final double start, dur;
+  _Txt(this.text, this.sub, this.color, this.size, this.rainbow, this.kind, this.pos, this.band, this.start, this.dur);
+}
+
+class FxController extends ChangeNotifier {
+  final _parts = <_P>[];
+  final _texts = <_Txt>[];
+  double now = 0;
+  double _flashT = -9, _flashDur = .25, _flashPeak = .8;
+  Color _flashC = Colors.white;
+  double _shakeUntil = 0, _shakeS = 0;
+  final _rng = Random();
+
+  bool get active => _parts.isNotEmpty || _texts.isNotEmpty || now - _flashT < _flashDur || now < _shakeUntil;
+
+  static const gold = [Color(0xFFFFD700), Color(0xFFFFEC80), Color(0xFFFFB300), Color(0xFFFFF6C8)];
+  static const blue = [Color(0xFF4FC3FF), Color(0xFF9BE7FF), Colors.white];
+  static const green = [Color(0xFF4CFF8A), Color(0xFFB8FFD0), Colors.white];
+  static const red = [Color(0xFFFF2D55), Color(0xFFFF8A8A), Colors.white];
+  static const rainbow = C.rainbow;
+
+  void burst(Offset at, {int count = 40, List<Color> colors = gold, double speed = 420, double gravity = 650, double life = 1.2, int shape = 0, double size = 7}) {
+    for (var i = 0; i < count; i++) {
+      final a = _rng.nextDouble() * pi * 2;
+      final sp = speed * (.35 + _rng.nextDouble() * .9);
+      _parts.add(_P(at.dx, at.dy, cos(a) * sp, sin(a) * sp - speed * .3, gravity, life * (.6 + _rng.nextDouble() * .6), colors[_rng.nextInt(colors.length)],
+          size * (.5 + _rng.nextDouble()), _rng.nextDouble() * 6, (_rng.nextDouble() - .5) * 12, shape));
+    }
+    notifyListeners();
+  }
+
+  void confettiRain(Size screen, {int count = 120, List<Color> colors = rainbow}) {
+    for (var i = 0; i < count; i++) {
+      _parts.add(_P(_rng.nextDouble() * screen.width, -20 - _rng.nextDouble() * screen.height * .6, (_rng.nextDouble() - .5) * 80, 120 + _rng.nextDouble() * 160, 60, 4,
+          colors[_rng.nextInt(colors.length)], 7 + _rng.nextDouble() * 7, _rng.nextDouble() * 6, (_rng.nextDouble() - .5) * 8, 0));
+    }
+    notifyListeners();
+  }
+
+  void fireworks(Size screen, {int n = 5, List<Color> colors = rainbow}) {
+    for (var i = 0; i < n; i++) {
+      Timer(Duration(milliseconds: i * 220), () {
+        burst(Offset(screen.width * (.15 + _rng.nextDouble() * .7), screen.height * (.12 + _rng.nextDouble() * .35)),
+            count: 50, colors: colors, speed: 360, gravity: 160, life: 1.1, shape: 1, size: 3.5);
+      });
+    }
+  }
+
+  void flash(Color c, {double dur = .25, double peak = .8}) {
+    _flashC = c;
+    _flashT = now;
+    _flashDur = dur;
+    _flashPeak = peak;
+    notifyListeners();
+  }
+
+  void strobe({int times = 6, int intervalMs = 70}) {
+    const cols = [Color(0xFFFF004C), Color(0xFFFFE600), Color(0xFF2BFF00), Color(0xFF00E5FF), Color(0xFFC300FF), Colors.white];
+    for (var i = 0; i < times; i++) {
+      Timer(Duration(milliseconds: i * intervalMs), () => flash(cols[i % cols.length], dur: intervalMs * 1.6 / 1000, peak: .5));
+    }
+  }
+
+  void shake({double strength = 8, double dur = .45}) {
+    _shakeS = strength;
+    _shakeUntil = now + dur;
+    notifyListeners();
+  }
+
+  void pop(String text, {String? sub, Color color = Colors.white, double size = 52, bool rainbow = false, double dur = 1.4}) {
+    _texts.add(_Txt(text, sub, color, size, rainbow, 0, null, Colors.transparent, now, dur));
+    notifyListeners();
+  }
+
+  void float(String text, Offset at, {Color color = C.gold, double size = 24}) {
+    _texts.add(_Txt(text, null, color, size, false, 1, at, Colors.transparent, now, 1.0));
+    notifyListeners();
+  }
+
+  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4}) {
+    _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur));
+    notifyListeners();
+  }
+
+  void _update(double dt) {
+    now += dt;
+    for (final p in _parts) {
+      p.vx *= pow(.4, dt).toDouble();
+      p.vy = p.vy * pow(.4, dt).toDouble() + p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      p.life -= dt;
+    }
+    _parts.removeWhere((p) => p.life <= 0);
+    _texts.removeWhere((t) => now - t.start > t.dur);
+  }
+
+  Offset get shakeOffset {
+    if (now >= _shakeUntil) return Offset.zero;
+    final k = (_shakeUntil - now) / .45;
+    return Offset((_rng.nextDouble() - .5) * 2 * _shakeS * k, (_rng.nextDouble() - .5) * 2 * _shakeS * k);
+  }
+
+  double get flashOpacity {
+    final t = now - _flashT;
+    if (t < 0 || t > _flashDur) return 0;
+    return _flashPeak * (1 - t / _flashDur);
+  }
+}
+
+final fx = FxController();
+
+/// アプリ全体を包む演出レイヤー
+class FxLayer extends StatefulWidget {
+  final Widget child;
+  const FxLayer({super.key, required this.child});
+  @override
+  State<FxLayer> createState() => _FxLayerState();
+}
+
+class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker((el) {
+      final dt = ((el - _last).inMicroseconds / 1e6).clamp(0.0, .25);
+      _last = el;
+      fx._update(dt);
+      setState(() {});
+      if (!fx.active) {
+        _ticker.stop();
+        _last = Duration.zero;
+      }
+    });
+    fx.addListener(_wake);
+  }
+
+  void _wake() {
+    if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    fx.removeListener(_wake);
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    return Stack(children: [
+      Transform.translate(offset: fx.shakeOffset, child: widget.child),
+      IgnorePointer(
+        child: Stack(children: [
+          if (fx.flashOpacity > 0) Positioned.fill(child: ColoredBox(color: fx._flashC.withValues(alpha: fx.flashOpacity))),
+          Positioned.fill(child: CustomPaint(painter: _PartPainter(fx._parts))),
+          for (final t in fx._texts) _buildText(t, size),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _buildText(_Txt t, Size screen) {
+    final k = ((fx.now - t.start) / t.dur).clamp(0.0, 1.0);
+    if (t.kind == 1) {
+      final op = k < .15 ? k / .15 : 1 - (k - .15) / .85;
+      return Positioned(
+        left: t.pos!.dx - 150,
+        width: 300,
+        top: t.pos!.dy - 20 - k * 110,
+        child: Opacity(opacity: op.clamp(0, 1), child: Center(child: OutlineText(t.text, style: T.dopa(t.size, color: t.color), stroke: 3, glow: t.color))),
+      );
+    }
+    if (t.kind == 2) {
+      final bandScale = k < .1 ? k / .1 : (k > .88 ? (1 - k) / .12 : 1.0);
+      final dx = k < .18 ? (1 - k / .18) * screen.width : (k > .82 ? -(k - .82) / .18 * screen.width : -(k - .18) * 20);
+      return Positioned(
+        left: 0,
+        right: 0,
+        top: screen.height / 2 - 60,
+        height: 120,
+        child: Stack(alignment: Alignment.center, children: [
+          Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.skewY(-.07)..scaleByDouble(1, bandScale, 1, 1),
+            child: Container(decoration: BoxDecoration(color: t.band, boxShadow: [BoxShadow(color: t.band, blurRadius: 40)])),
+          ),
+          Transform.translate(
+            offset: Offset(dx, 0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: OutlineText(t.text, style: T.dopa(t.size), stroke: 5)),
+            ),
+          ),
+        ]),
+      );
+    }
+    // pop
+    double s, op = 1, dy = 0;
+    if (k < .12) {
+      s = 3.2 - (3.2 - .92) * (k / .12);
+      op = k / .12;
+    } else if (k < .18) {
+      s = .92 + (1.06 - .92) * ((k - .12) / .06);
+    } else if (k < .24) {
+      s = 1.06 - .06 * ((k - .18) / .06);
+    } else if (k < .8) {
+      s = 1 + .04 * ((k - .24) / .56);
+    } else {
+      s = 1.04 + .06 * ((k - .8) / .2);
+      op = 1 - (k - .8) / .2;
+      dy = -40 * (k - .8) / .2;
+    }
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: screen.height * .38 + dy,
+      child: Opacity(
+        opacity: op.clamp(0, 1),
+        child: Transform.scale(
+          scale: s,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                OutlineText(t.text, style: T.dopa(t.size, color: t.color), stroke: 6, rainbow: t.rainbow, glow: t.rainbow ? Colors.white : t.color, shift: fx.now),
+                if (t.sub != null) OutlineText(t.sub!, style: T.dopa(t.size * .4, color: Colors.white), stroke: 4),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PartPainter extends CustomPainter {
+  final List<_P> parts;
+  _PartPainter(this.parts);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    for (final p in parts) {
+      final a = (p.life / (p.max * .4)).clamp(0.0, 1.0);
+      paint.color = p.c.withValues(alpha: a);
+      if (p.shape == 1) {
+        glow.color = p.c.withValues(alpha: a * .8);
+        canvas.drawCircle(Offset(p.x, p.y), p.size * 1.8, glow);
+        canvas.drawCircle(Offset(p.x, p.y), p.size, paint);
+      } else {
+        canvas.save();
+        canvas.translate(p.x, p.y);
+        canvas.rotate(p.rot);
+        if (p.shape == 2) {
+          final path = Path();
+          for (var i = 0; i < 10; i++) {
+            final r = i.isOdd ? p.size * .7 : p.size * 1.6;
+            final an = i * pi / 5 - pi / 2;
+            i == 0 ? path.moveTo(cos(an) * r, sin(an) * r) : path.lineTo(cos(an) * r, sin(an) * r);
+          }
+          path.close();
+          canvas.drawPath(path, paint);
+        } else {
+          canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * .5 * (.4 + sin(p.rot * 2).abs())), paint);
+        }
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+/// 縁取り文字（縁を下に敷くので文字が潰れない）。rainbow=true で虹色グラデ。
+class OutlineText extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  final double stroke;
+  final bool rainbow;
+  final Color? glow;
+  final double shift;
+  final TextAlign align;
+  const OutlineText(this.text, {super.key, required this.style, this.stroke = 4, this.rainbow = false, this.glow, this.shift = 0, this.align = TextAlign.center});
+
+  @override
+  Widget build(BuildContext context) {
+    final strokeStyle = TextStyle(
+      fontFamily: style.fontFamily,
+      fontFamilyFallback: style.fontFamilyFallback,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      height: style.height,
+      letterSpacing: style.letterSpacing,
+      foreground: Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.black,
+      shadows: glow == null ? null : [Shadow(color: glow!.withValues(alpha: .8), blurRadius: 18)],
+    );
+    Widget fill = Text(text, textAlign: align, style: style);
+    if (rainbow) {
+      fill = ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => LinearGradient(
+          colors: C.rainbow,
+          begin: Alignment(-1 - (shift * 1.5 % 2), 0),
+          end: Alignment(3 - (shift * 1.5 % 2), 0),
+          tileMode: TileMode.repeated,
+        ).createShader(r),
+        child: Text(text, textAlign: align, style: style.copyWith(color: Colors.white)),
+      );
+    }
+    return Stack(children: [Text(text, textAlign: align, style: strokeStyle), fill]);
+  }
+}
+
+/// 常に流れる虹色の見出し
+class RainbowTitle extends StatefulWidget {
+  final String text;
+  final double size;
+  const RainbowTitle(this.text, {super.key, this.size = 44});
+  @override
+  State<RainbowTitle> createState() => _RainbowTitleState();
+}
+
+class _RainbowTitleState extends State<RainbowTitle> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) => OutlineText(widget.text, style: T.dopa(widget.size), stroke: 6, rainbow: true, shift: _c.value * 2 / 1.5, glow: Colors.white),
+      );
+}
