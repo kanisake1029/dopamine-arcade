@@ -145,8 +145,8 @@ const FX = (() => {
   .fx-flash{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0}
   .fx-pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;
     font-weight:900;white-space:nowrap;text-align:center;line-height:1.05;letter-spacing:.02em;
-    -webkit-text-stroke:2px rgba(0,0,0,.55);paint-order:stroke fill;font-family:inherit}
-  .fx-pop small{display:block;font-size:.38em;-webkit-text-stroke:1px rgba(0,0,0,.5);margin-top:.2em}
+    font-family:inherit}
+  .fx-pop small{display:block;font-size:.38em;margin-top:.2em}
   @keyframes fxPop{0%{transform:translate(-50%,-50%) scale(3.2) rotate(-6deg);opacity:0;filter:blur(8px)}
     12%{transform:translate(-50%,-50%) scale(.92) rotate(2deg);opacity:1;filter:blur(0)}
     18%{transform:translate(-50%,-50%) scale(1.06)}
@@ -158,12 +158,12 @@ const FX = (() => {
     80%{transform:translate(-50%,-50%) skewX(-15deg);opacity:1}
     100%{transform:translate(-250%,-50%) skewX(-15deg);opacity:0}}
   .fx-float{position:fixed;z-index:9999;pointer-events:none;font-weight:900;transform:translate(-50%,-50%);
-    -webkit-text-stroke:1.5px rgba(0,0,0,.5);paint-order:stroke fill;animation:fxFloat 1s ease-out forwards}
+    animation:fxFloat 1s ease-out forwards}
   @keyframes fxFloat{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}
     100%{opacity:0;transform:translate(-50%,-220%) scale(1)}}
   .fx-rainbow{background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff00,#00e5ff,#3d5cff,#c300ff,#ff004c);
     background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;
-    animation:fxRb 1s linear infinite}
+    animation:fxRb 1s linear infinite;text-shadow:none!important;-webkit-text-stroke:0!important}
   @keyframes fxRb{to{background-position:300% 0}}
   @keyframes fxShake{0%,100%{transform:translate(0,0)}10%{transform:translate(var(--s),calc(var(--s)*-1))}
     20%{transform:translate(calc(var(--s)*-1),var(--s))}30%{transform:translate(var(--s),var(--s))}
@@ -176,7 +176,7 @@ const FX = (() => {
     display:flex;align-items:center;justify-content:center;overflow:hidden}
   .fx-cutin::before{content:"";position:absolute;inset:0;background:var(--c);transform:skewY(-4deg);
     box-shadow:0 0 40px var(--c);animation:fxBand 1.4s ease forwards}
-  .fx-cutin span{position:relative;font-weight:900;font-size:44px;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;
+  .fx-cutin span{position:relative;font-weight:900;font-size:44px;color:#fff;text-shadow:2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;
     animation:fxSlideTxt 1.4s ease forwards;white-space:nowrap}
   @keyframes fxBand{0%{transform:skewY(-4deg) scaleY(0)}12%{transform:skewY(-4deg) scaleY(1)}85%{transform:skewY(-4deg) scaleY(1);opacity:1}100%{transform:skewY(-4deg) scaleY(0);opacity:0}}
   @keyframes fxSlideTxt{0%{transform:translateX(100vw)}18%{transform:translateX(0)}82%{transform:translateX(-10px)}100%{transform:translateX(-100vw)}}
@@ -209,8 +209,8 @@ const FX = (() => {
     d.innerHTML = html;
     d.style.fontSize = Math.min(size, window.innerWidth / 6.5 * (size / 56)) + 'px';
     d.style.color = color;
-    d.style.textShadow = `0 0 18px ${glow}, 0 0 40px ${glow}`;
-    if (rainbow) d.style.filter = 'drop-shadow(0 0 14px #fff)';
+    d.style.textShadow = rainbow ? 'none' : `2px 0 0 #000,-2px 0 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000, 0 0 18px ${glow}, 0 0 40px ${glow}`;
+    if (rainbow) d.style.filter = 'drop-shadow(0 3px 0 #000) drop-shadow(0 0 12px rgba(255,255,255,.7))';
     d.style.animation = `${slide ? 'fxSlide' : 'fxPop'} ${dur}ms cubic-bezier(.2,.8,.2,1) forwards`;
     document.body.appendChild(d);
     setTimeout(() => d.remove(), dur + 50);
@@ -226,7 +226,7 @@ const FX = (() => {
     const d = document.createElement('div');
     d.className = 'fx-float'; d.textContent = text;
     d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.color = color; d.style.fontSize = size + 'px';
-    d.style.textShadow = `0 0 10px ${color}`;
+    d.style.textShadow = `1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000, 0 0 10px ${color}`;
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 1050);
   }
