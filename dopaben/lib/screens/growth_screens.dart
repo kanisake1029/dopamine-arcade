@@ -58,7 +58,7 @@ class GrowthCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('${g.name}（${g.target}志望）', overflow: TextOverflow.ellipsis, style: T.body(13, color: Colors.white70, w: FontWeight.w700))),
-          if (g.kakuhen > 0) OutlineText('確変中', style: T.dopa(16), rainbow: true, stroke: 3),
+          if (g.kakuhen > 0) const PachiTextAnim('確変中', size: 18, pal: Pal.rainbow, font: PFont.boku, depth: .06, jitter: .004),
         ]),
         const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -66,7 +66,7 @@ class GrowthCard extends StatelessWidget {
           const Spacer(),
           if (!g.finished) ...[
             Text('実力 ', style: T.body(12, color: C.dim)),
-            Text(dev.toStringAsFixed(1), style: T.dopa(26, color: devColor(dev))),
+            PachiText(dev.toStringAsFixed(1), size: 26, pal: devPal(dev), depth: .06, height: 1, shine: false),
             const SizedBox(width: 6),
             _judgeChip(g.judge(dev)),
           ] else
@@ -146,7 +146,7 @@ class _GrowthSetupScreenState extends State<GrowthSetupScreen> {
     Growth.i.start(_name.text, _target);
     Sfx.play('fanfare2');
     Hap.great();
-    fx.cutin('${monthLabel(0)} 入学！', band: const Color(0xFF1A3CFF), dur: 1.4);
+    fx.cutin('${monthLabel(0)} 入学!!', band: const Color(0xFF1A3CFF), cut: Cut.double, dur: 1.4);
     Navigator.of(context).pop();
   }
 
@@ -258,9 +258,16 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final mo = monthNum(month);
-      fx.cutin(mo == 4 ? '${gradeLabel(month)}に進級！' : monthLabel(month), band: outs.isEmpty ? const Color(0xFF1A3CFF) : const Color(0xFFE60033), dur: 1.1);
-      Sfx.play('whoosh');
-      Hap.good();
+      if (outs.isNotEmpty) {
+        // 模試の月は「CHANCE」テロップ付きで期待感を煽る
+        fx.cutin('${monthLabel(month)} 模試!!', band: const Color(0xFFE60033), cut: Cut.double, dur: 1.3);
+        Sfx.play('yokoku');
+        Hap.great();
+      } else {
+        fx.cutin(mo == 4 ? '${gradeLabel(month)}に進級!!' : monthLabel(month), band: mo == 4 ? const Color(0xFF0FA84A) : const Color(0xFF1A3CFF), dur: 1.1);
+        Sfx.play('whoosh');
+        Hap.good();
+      }
     });
   }
 
@@ -302,7 +309,7 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
     final next = g.nextExamMonth;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 24, 16, 32), children: [
       Center(child: Text(g.name, style: T.body(14, color: C.dim))),
-      Center(child: OutlineText(monthLabel(month), style: T.dopa(44), stroke: 5, glow: C.blue)),
+      Center(child: FittedBox(child: PachiTextAnim(monthLabel(month), size: 44, pal: Pal.blue, sparkle: false, depth: .1))),
       const SizedBox(height: 4),
       ClipRRect(
         borderRadius: BorderRadius.circular(4),
@@ -312,7 +319,7 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
       if (kakuhenThisMonth > 0)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Center(child: OutlineText('🌈 確変で伸び×1.5だった！', style: T.dopa(18), rainbow: true, stroke: 3)),
+          child: const Center(child: FittedBox(child: PachiTextAnim('確変で伸び×1.5だった!!', size: 22, pal: Pal.rainbow, font: PFont.brush, depth: .06))),
         ),
       const SizedBox(height: 14),
       Container(
@@ -570,7 +577,7 @@ class _EndingScreenState extends State<EndingScreen> {
       appBar: AppBar(title: Text('36か月の記録', style: T.body(17, color: Colors.white, w: FontWeight.w700))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
         Center(child: Text('${g.name}　${g.target}', style: T.body(14, color: C.dim))),
-        Center(child: ok ? const RainbowTitle('合格', size: 64) : OutlineText('不合格', style: T.dopa(52, color: C.dim), stroke: 4)),
+        Center(child: ok ? const PachiTextAnim('合格', size: 88, pal: Pal.rainbow, font: PFont.boku, depth: .14, jitter: .004) : const PachiTextAnim('不合格', size: 56, pal: Pal.silver, sparkle: false)),
         if (!ok) Center(child: Text('でも、36か月の積み重ねは本物です。', style: T.body(13, color: Colors.white70))),
         const SizedBox(height: 14),
         _paper(Row(children: [

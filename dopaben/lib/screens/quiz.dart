@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -34,6 +35,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
   late List<int> judges = targets.map((t) => judgeOf(50, t.th)).toList();
   final List<int?> spin = List.filled(targets.length, null);
   final wrongs = <Wrong>[];
+  final _rng = Random();
 
   bool answering = true, busy = false, showExp = false;
   int? picked;
@@ -58,7 +60,8 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       if (s == AnimationStatus.completed && answering) _answer(null, null);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      fx.cutin('📝 ${widget.title} 開始', band: const Color(0xFF1A3CFF), dur: 1.1);
+      fx.cutin('${widget.title} 開始!!', band: const Color(0xFF1A3CFF), dur: 1.1);
+      Sfx.play('whoosh');
       _startQ();
     });
   }
@@ -69,7 +72,22 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     autoNext?.cancel();
     beat?.cancel();
     scroll.dispose();
+    _endZoneFx();
     super.dispose();
+  }
+
+  void _endZoneFx() {
+    fx.aura(null);
+    Sfx.bgm(null);
+  }
+
+  /// コンボ数 → 文字の格（白→青→金→ゼブラ→虹）
+  (Pal, PFont, double) _comboLook(int c) {
+    if (c >= 15) return (Pal.rainbow, PFont.brush, .012);
+    if (c >= 10) return (Pal.zebra, PFont.brush, .01);
+    if (c >= 5) return (Pal.gold, PFont.action, .006);
+    if (c >= 3) return (Pal.blue, PFont.action, 0);
+    return (Pal.silver, PFont.action, 0);
   }
 
   void _startQ() {
@@ -84,6 +102,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       lastBeat = rem.floor();
       Sfx.play('heartbeat');
       Hap.heartbeat();
+      fx.pulse(C.red, dur: .55);
     }
     setState(() {});
   }
@@ -116,38 +135,66 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       if (combo > maxCombo) maxCombo = combo;
       final isFast = secs < 5;
       if (isFast) fast++;
+      // プレミア（約1/40）：一撃告知＋上昇量2倍
+      final premium = _rng.nextDouble() < 1 / 40;
       var gain = .6 + .12 * (combo > 10 ? 10 : combo) + (isFast ? .3 : 0);
       if (zone) gain *= 1.5;
+      if (premium) gain *= 2;
       gain *= ((86 - dev) / 36).clamp(.22, 2.0);
       delta = (gain * 10).round() / 10;
       if (delta < .1) delta = .1;
       // ---- 正解演出（コンボで段階的に派手に） ----
+      final (cPal, cFont, cJit) = _comboLook(combo);
       Sfx.ding(combo - 1);
-      combo >= 5 ? Hap.great() : Hap.good();
+      combo >= 10 ? Hap.big() : (combo >= 5 ? Hap.great() : Hap.good());
       fx.burst(pos,
           count: 18 + combo * 6,
-          colors: zone ? FxController.rainbow : (combo >= 3 ? FxController.gold : FxController.blue),
+          colors: zone || combo >= 15 ? FxController.rainbow : (combo >= 10 ? FxController.zebra : (combo >= 3 ? FxController.gold : FxController.blue)),
           speed: 360 + combo * 30.0,
           shape: combo >= 5 ? 2 : 0);
-      fx.float('偏差値 +${delta.toStringAsFixed(1)}', pos.translate(0, -30), color: zone ? C.gold : const Color(0xFF8DFFBC), size: 22 + (combo > 8 ? 8 : combo) * 1.5);
-      if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('⚡即答ボーナス', pos.translate(0, -70), color: C.blue, size: 18));
-      if (combo >= 2) {
-        fx.pop('$combo COMBO!', sub: combo >= 10 ? '神ってる!!' : combo >= 5 ? '止まらない!' : null, color: combo >= 5 ? C.gold : Colors.white, rainbow: combo >= 10, size: 34 + (combo > 10 ? 10 : combo) * 3.0, dur: .9);
+      fx.float('偏差値 +${delta.toStringAsFixed(1)}', pos.translate(0, -30), pal: zone ? Pal.gold : Pal.green, size: 22 + (combo > 8 ? 8 : combo) * 1.5);
+      if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('即答!!', pos.translate(0, -74), pal: Pal.blue, size: 20, font: PFont.action));
+      if (premium) {
+        Timer(const Duration(milliseconds: 120), () {
+          fx.stamp('神', sub: 'PREMIUM 上昇量×2', pal: Pal.rainbow, font: PFont.boku, size: 130, dur: 1.8);
+          fx.sweep();
+          fx.glitter(screen, count: 30);
+          Sfx.play('premium');
+          Sfx.play('gakon');
+          Hap.premium();
+        });
+      } else if (combo > 0 && combo % 10 == 0) {
+        // 10連ごとに一撃スタンプ
+        fx.stamp('$combo連', sub: combo >= 20 ? '止められない!!' : '神ってる!!', pal: combo >= 20 ? Pal.rainbow : Pal.zebra, font: PFont.boku, size: 104, dur: 1.4);
+        Sfx.play('gakon');
+        Hap.stamp();
+      } else if (combo >= 2) {
+        fx.pop('$combo COMBO!',
+            sub: combo >= 15 ? '覚醒!!' : combo >= 10 ? '神ってる!!' : combo >= 5 ? '止まらない!' : null, pal: cPal, font: cFont, size: 34 + (combo > 10 ? 10 : combo) * 3.0, dur: .9, jitter: cJit);
+        if (combo >= 5) fx.punch(amount: .025 + (combo > 15 ? 15 : combo) * .002);
+        if (combo >= 15) fx.sweep(dur: .5);
       }
       if (combo >= 5) fx.shake(strength: 3 + (combo > 10 ? 10 : combo) * .5, dur: .3);
     } else {
       if (zone) {
         zone = false;
         beat?.cancel();
-        fx.float('ZONE 終了…', Offset(screen.width / 2, screen.height * .35), color: C.dim);
+        _endZoneFx();
+        fx.float('ZONE 終了…', Offset(screen.width / 2, screen.height * .35), pal: Pal.silver);
       }
+      final lost = combo;
       combo = 0;
       delta = -1.8;
       Sfx.play('buzzer');
       Hap.bad();
       fx.flash(const Color(0xFFFF0033), dur: .3, peak: .3);
+      fx.pulse(const Color(0xFFFF0033), dur: .5);
       fx.shake(strength: 6, dur: .3);
-      if (i == null) fx.pop('TIME UP', color: C.red, size: 40, dur: .9);
+      if (i == null) {
+        fx.pop('TIME UP', pal: Pal.red, size: 44, dur: .9, jitter: .01);
+      } else if (lost >= 5) {
+        fx.pop('$lost COMBO 終了…', pal: Pal.silver, size: 30, dur: .9);
+      }
       wrongs.add(Wrong(item, i == null ? null : item.options[i]));
     }
 
@@ -164,8 +211,8 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     }
     await Future.delayed(Duration(milliseconds: ok ? 750 : 450));
     if (!mounted) return;
-    if (from < 60 && to >= 60) _milestone('偏差値60突破!!', C.green, false);
-    if (from < 70 && to >= 70) _milestone('偏差値70突破!!!', C.gold, true);
+    if (from < 60 && to >= 60) _milestone('偏差値60突破!!', false);
+    if (from < 70 && to >= 70) _milestone('偏差値70突破!!!', true);
 
     // ---- 判定ランプ ----
     for (var t = 0; t < targets.length; t++) {
@@ -177,13 +224,20 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     // ---- ZONE ----
     if (ok && combo >= 5 && !zone) {
       zone = true;
-      fx.cutin('⚡ ZONE 突入 ⚡ 上昇量×1.5', band: const Color(0xFF7A2CFF), dur: 1.5);
-      Sfx.play('kyuin');
-      Hap.big();
-      fx.strobe(times: 6);
+      // 暗転 → 斜め虹帯で「ZONE突入」→ 画面の縁が光り続ける＋専用BGM
+      fx.flash(Colors.black, dur: .35, peak: .85);
+      Sfx.play('yokoku');
+      await Future.delayed(const Duration(milliseconds: 280));
+      if (!mounted) return;
+      fx.cutin('ZONE突入!! 上昇量×1.5', bandFx: Band.rainbow, cut: Cut.slash, dur: 1.6, jitter: .008);
+      Sfx.seq(['kyuin', 'kyuin'], gapMs: 260);
+      Hap.kyuin();
+      fx.strobe(times: 8, intervalMs: 60);
+      fx.shake(strength: 8, dur: .4);
+      fx.aura(const [Color(0xFFC300FF), Color(0xFFFFD700), Color(0xFF00E5FF), Color(0xFFFF004C)]);
       beat?.cancel();
-      beat = Timer.periodic(const Duration(milliseconds: 700), (_) {
-        if (zone) Sfx.play('heartbeat', vol: .5);
+      Timer(const Duration(milliseconds: 900), () {
+        if (zone && mounted) Sfx.bgm('bgm_rush', vol: .3);
       });
     }
     if (ok && combo > 0 && combo % 10 == 0) {
@@ -205,20 +259,33 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     if (ok && Settings.autoNext) autoNext = Timer(const Duration(milliseconds: 1900), _next);
   }
 
-  void _milestone(String text, Color c, bool big) {
-    fx.cutin(text, band: c.withValues(alpha: .9), dur: 1.4);
-    Sfx.play('levelup');
-    Hap.big();
-    fx.confettiRain(screen, count: big ? 160 : 80, colors: big ? FxController.rainbow : FxController.gold);
+  void _milestone(String text, bool big) {
+    if (big) {
+      fx.cutin(text, bandFx: Band.gold, cut: Cut.slash, dur: 1.6, jitter: .006);
+      Sfx.play('gekiatsu');
+      Hap.kyuin();
+      fx.goldStrobe(times: 8);
+    } else {
+      fx.cutin(text, band: const Color(0xFF0FA84A), cut: Cut.double, dur: 1.4);
+      Sfx.play('levelup');
+      Hap.big();
+    }
+    fx.confettiRain(screen, count: big ? 160 : 80, colors: big ? FxController.gold : FxController.green);
   }
 
   Future<void> _roulette(int t, int from, int to) async {
     final up = to > from;
     final steps = up ? 14 + to * 2 : 6;
+    if (up && to == 4) {
+      // A判定に上がるときはテンパイ音でタメる
+      Sfx.play('tenpai');
+      Hap.rumble(700);
+      fx.pulse(const Color(0xFFFFD700), dur: .7);
+    }
     for (var s = 0; s < steps; s++) {
       setState(() => spin[t] = up ? s % 5 : (from - (s % 2) + 5) % 5);
       Sfx.roulette(s);
-      await Future.delayed(Duration(milliseconds: up ? 30 + s * 4 : 50));
+      await Future.delayed(Duration(milliseconds: up ? 30 + s * (to == 4 ? 7 : 4) : 50));
       if (!mounted) return;
     }
     setState(() {
@@ -228,20 +295,23 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     final c = _center(lampKeys[t]);
     if (!up) return;
     if (to == 4) {
-      fx.pop('${targets[t].name}\nA判定!!', rainbow: true, size: 46, dur: 1.8);
+      fx.stamp('A判定', sub: targets[t].name, pal: Pal.rainbow, font: PFont.brush, size: 100, dur: 1.8);
       Sfx.play('fanfare3');
-      Sfx.play('kyuin');
+      Sfx.play('kakuhen');
       Hap.jackpot();
       fx.strobe(times: 10, intervalMs: 60);
+      fx.sweep();
       fx.fireworks(screen, n: 6);
-      fx.shake(strength: 10, dur: .6);
-      await Future.delayed(const Duration(milliseconds: 900));
+      await Future.delayed(const Duration(milliseconds: 1500));
     } else {
-      Sfx.play('coin');
-      to >= 3 ? Hap.great() : Hap.good();
+      Sfx.play(to >= 3 ? 'pakiin' : 'coin');
+      to >= 3 ? Hap.pakiin() : Hap.good();
       fx.burst(c, count: 30, colors: to >= 3 ? FxController.red : (to == 2 ? FxController.green : FxController.blue), speed: 300, shape: 1, size: 3.5, gravity: 200);
-      fx.float('${judgeLetters[to]}判定にUP!', c.translate(0, -14), color: to == 3 ? const Color(0xFFFF8A9E) : Colors.white, size: 18);
-      if (to == 3) fx.flash(C.red, dur: .2, peak: .25);
+      fx.float('${judgeLetters[to]}判定にUP!', c.translate(0, -14), pal: judgePals[to], size: 20);
+      if (to == 3) {
+        fx.flash(C.red, dur: .2, peak: .25);
+        fx.punch(amount: .03);
+      }
     }
   }
 
@@ -251,6 +321,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     Sfx.select();
     if (idx + 1 >= widget.items.length) {
       beat?.cancel();
+      _endZoneFx();
       Navigator.of(context).pushReplacement(MaterialPageRoute(
         builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs),
       ));
@@ -319,6 +390,8 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     );
   }
 
+  double get _now => DateTime.now().millisecondsSinceEpoch % 100000 / 1000;
+
   // ---- 上部HUD（ここだけドパい） ----
   Widget _hud() {
     final rem = 1 - timer.value;
@@ -353,10 +426,12 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
           const Spacer(),
           Text('${idx + 1}/${widget.items.length}', style: T.body(12, color: C.dim, height: 1.2)),
           const SizedBox(width: 10),
-          AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 200),
-            style: T.dopa(combo >= 3 ? 16 : 13, color: zone ? C.gold : (combo >= 3 ? C.gold : Colors.white)),
-            child: Text(zone ? '🔥ZONE $combo' : 'COMBO $combo'),
+          SizedBox(
+            height: 26,
+            child: FittedBox(
+              child: PachiText(zone ? 'ZONE $combo' : 'COMBO $combo',
+                  size: combo >= 3 ? 20 : 16, pal: zone ? Pal.rainbow : _comboLook(combo).$1, font: PFont.action, t: _now, depth: .06, shine: combo >= 5, jitter: zone ? .01 : 0),
+            ),
           ),
         ]),
         const SizedBox(height: 4),
@@ -368,7 +443,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
                 key: devKey,
                 value: dev,
                 format: (v) => v.toStringAsFixed(1),
-                style: T.dopa(46, color: devColor(dev)).copyWith(shadows: [Shadow(color: devColor(dev).withValues(alpha: dev >= 56 ? .8 : .3), blurRadius: dev >= 63 ? 22 : 10)]),
+                builder: (s) => PachiText(s, size: 40, pal: devPal(dev), t: _now, depth: .08, height: 1, sparkle: dev >= 70, shine: dev >= 56),
               ),
             ]),
           ]),

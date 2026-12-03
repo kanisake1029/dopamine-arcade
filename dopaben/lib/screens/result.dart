@@ -67,11 +67,14 @@ class _ResultScreenState extends State<ResultScreen> {
       final c = b == null ? Offset(size.width / 2, size.height / 2) : b.localToGlobal(b.size.center(Offset.zero));
       if (j == 4) {
         Sfx.play('fanfare3');
+        Sfx.play('pakiin');
         Hap.jackpot();
         fx.strobe(times: 6, intervalMs: 60);
+        fx.punch(amount: .06);
         fx.burst(c, count: 80, colors: FxController.rainbow, speed: 500, shape: 2);
+        fx.float('A判定!!', c.translate(0, -20), pal: Pal.rainbow, size: 26, font: PFont.brush);
       } else if (j >= 2) {
-        Sfx.play('coin');
+        Sfx.play(j == 3 ? 'uwanose' : 'coin');
         Hap.great();
         fx.burst(c, count: 30, colors: j == 3 ? FxController.red : FxController.green, speed: 300, shape: 1, size: 3.5, gravity: 200);
       } else {
@@ -83,11 +86,16 @@ class _ResultScreenState extends State<ResultScreen> {
     if (judgeOf(widget.dev, targets.last.th) == 4) {
       fx.confettiRain(size, count: 220);
       fx.fireworks(size, n: 8);
-      fx.pop('全志望校\nA判定!!', rainbow: true, size: 48, dur: 2.4);
+      fx.stamp('全A', sub: '全志望校 A判定!!', pal: Pal.rainbow, font: PFont.brush, dur: 2.4);
+      fx.sweep();
+      Sfx.play('premium');
+      Hap.premium();
+      await _wait(2400);
     }
     if (newBest) {
       Sfx.play('levelup');
-      fx.cutin('★ 自己ベスト更新 ★', band: const Color(0xFFFFB300), dur: 1.4);
+      Hap.kyuin();
+      fx.cutin('自己ベスト更新!!', bandFx: Band.gold, cut: Cut.double, dur: 1.6);
     }
     if (mounted) setState(() => done = true);
   }
@@ -98,7 +106,7 @@ class _ResultScreenState extends State<ResultScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-          Center(child: OutlineText('模試 成績表', style: T.dopa(26), stroke: 4)),
+          const Center(child: PachiTextAnim('模試 成績表', size: 28, pal: Pal.silver, sparkle: false, depth: .08)),
           const SizedBox(height: 12),
           // ---- 成績表（紙っぽく見やすく） ----
           Container(
@@ -191,7 +199,9 @@ class _ResultScreenState extends State<ResultScreen> {
         color: j == null ? const Color(0xFFBBBBBB) : (isA ? null : (spin[t] != null ? Colors.black87 : judgeColors[j])),
         gradient: isA ? const LinearGradient(colors: C.rainbow) : null,
       ),
-      child: OutlineText(j == null ? '?' : judgeLetters[j], style: T.dopa(30), stroke: 4),
+      child: FittedBox(
+        child: PachiText(j == null ? '?' : judgeLetters[j], size: 36, pal: j == null || spin[t] != null ? Pal.silver : judgePals[j], depth: .08, height: 1, shine: false),
+      ),
     );
   }
 

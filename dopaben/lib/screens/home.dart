@@ -42,7 +42,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Spacer(),
                   IconButton(onPressed: () => _open(const SettingsScreen()), icon: const Icon(Icons.settings, color: C.dim)),
                 ]),
-                const RainbowTitle('ドパ勉', size: 56),
+                const FittedBox(
+                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    PachiTextAnim('ドパ', size: 54, pal: Pal.gold, font: PFont.gothic),
+                    PachiTextAnim('勉', size: 78, pal: Pal.red, font: PFont.boku, depth: .14, jitter: .006),
+                  ]),
+                ),
                 const SizedBox(height: 4),
                 Text('正解するほど脳汁が出る暗記アプリ', style: T.body(13, color: C.dim)),
                 const SizedBox(height: 18),

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'pachi.dart';
 import 'theme.dart';
 
 /// 模試判定（ゲーム上の演出）
@@ -14,6 +15,9 @@ class Target {
 const targets = [Target('地方国公立', 56), Target('難関私大', 63), Target('最難関国立', 70)];
 const judgeLetters = ['E', 'D', 'C', 'B', 'A'];
 const judgeColors = [Color(0xFF6B7290), Color(0xFF2F6BD6), Color(0xFF16A85A), Color(0xFFE0244A), Color(0xFFFFFFFF)];
+
+/// 判定文字のパチ文字パレット（E銀 D青 C緑 B赤 A虹）
+const judgePals = [Pal.silver, Pal.blue, Pal.green, Pal.red, Pal.rainbow];
 
 int judgeOf(double dev, double th) {
   final d = dev - th;
@@ -38,6 +42,8 @@ String fmtRank(num r) {
   }
   return '$b位';
 }
+
+Pal devPal(double v) => v >= 70 ? Pal.rainbow : v >= 63 ? Pal.gold : v >= 56 ? Pal.red : v >= 50 ? Pal.green : v >= 45 ? Pal.blue : Pal.silver;
 
 Color devColor(double v) => v >= 70 ? C.gold : v >= 63 ? const Color(0xFFFF8A9E) : v >= 56 ? const Color(0xFF8DFFBC) : v >= 50 ? const Color(0xFF9FD4FF) : Colors.white;
 
@@ -100,7 +106,7 @@ class _JudgeLampsState extends State<JudgeLamps> with SingleTickerProviderStateM
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: grad == null ? bg : null, gradient: grad, borderRadius: BorderRadius.circular(6), boxShadow: glow),
-                child: Text(judgeLetters[i], style: T.dopa(widget.height * .55, color: fg)),
+                child: Text(judgeLetters[i], style: pachiFont(widget.height * .55, height: 1).copyWith(color: fg)),
               ),
             );
           }),
@@ -116,13 +122,16 @@ class RollingNumber extends StatelessWidget {
   final String Function(double) format;
   final TextStyle style;
   final Duration duration;
-  const RollingNumber({super.key, required this.value, required this.format, required this.style, this.duration = const Duration(milliseconds: 700)});
+
+  /// 指定するとTextの代わりにこれで描く（パチ文字にしたいとき）
+  final Widget Function(String)? builder;
+  const RollingNumber({super.key, required this.value, required this.format, this.style = const TextStyle(), this.duration = const Duration(milliseconds: 700), this.builder});
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(end: value),
         duration: duration,
         curve: Curves.easeOutCubic,
-        builder: (_, v, _) => Text(format(v), style: style),
+        builder: (_, v, _) => builder?.call(format(v)) ?? Text(format(v), style: style),
       );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'fx.dart';
 import 'repo.dart';
@@ -11,6 +12,10 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Repo.i.init();
   Sfx.init();
+  // 演出フォントを先読み（初回の豆腐・ガタつき防止）
+  try {
+    await GoogleFonts.pendingFonts([...pachiFontsToPreload, T.dopa(10)]).timeout(const Duration(seconds: 5));
+  } catch (_) {}
   runApp(const DopabenApp());
 }
 
