@@ -28,6 +28,7 @@ Color digitColor(int d) => switch (d) {
       1 || 5 || 9 => const Color(0xFF2EE06B),
       _ => const Color(0xFFB07CFF),
     };
+Pal digitPal(int d) => switch (d) { 7 => Pal.red, 3 => Pal.fire, 2 => Pal.blue, 1 || 5 || 9 => Pal.green, _ => Pal.purple };
 int dWrap(int d) => ((d - 1) % 9 + 9) % 9 + 1;
 
 class _Landing {
@@ -623,7 +624,7 @@ class Game extends ChangeNotifier {
         reels.reach = 2;
         reels.slow(1, 4.5);
         Sfx.bgm('bgm_chance');
-        fx.cutin(d == 7 ? 'スーパーリーチ  激熱!!' : 'スーパーリーチ発展!!', band: d == 7 ? const Color(0xFFFFB300) : const Color(0xFFB0002A), dur: 1.3);
+        fx.cutin(d == 7 ? '激熱!! スーパーリーチ' : 'スーパーリーチ発展!!', band: d == 7 ? const Color(0xFFFFB300) : const Color(0xFFB0002A), dur: 1.3, brush: d == 7);
         fx.shake(strength: 6, dur: .3);
         Sfx.play('levelup');
         Hap.great();
@@ -672,7 +673,7 @@ class Game extends ChangeNotifier {
         reels.lit = true;
         reels.rainbow = true;
         reels.ping();
-        fx.cutin('確変昇格!!', band: const Color(0xFF7A2CFF), dur: 1.2);
+        fx.cutin('確変昇格!!', band: const Color(0xFF7A2CFF), dur: 1.2, brush: true);
         fx.strobe(times: 8, intervalMs: 55);
         Sfx.play('kyuin');
         Hap.jackpot();
@@ -802,7 +803,7 @@ class Game extends ChangeNotifier {
       fx.flash(Colors.white, dur: .25, peak: 1);
       Sfx.play('bat');
       Hap.big();
-      fx.pop('会心の当たり!!!', color: const Color(0xFFFF3355), size: 46, dur: 1.2);
+      fx.pop('会心の当たり!!!', pal: Pal.fire, size: 48, dur: 1.2, brush: true);
       fx.shake(strength: 10, dur: .4);
       await wait(900);
       say(t == Res.hr ? '打球は高々と舞い上がった…！ 伸びる…伸びる…！' : '鋭い打球が外野の間を破る…！', C.gold);
@@ -864,7 +865,7 @@ class Game extends ChangeNotifier {
     _n();
     fx.flash(Colors.white, dur: .5, peak: 1);
     fx.strobe(times: 14, intervalMs: 55);
-    fx.pop('猛打ラッシュ\n突入!!', sub: '${tenjou ? '天井' : 'ボーナス'}  $rushLeft打席', rainbow: true, size: 50, dur: 2.6);
+    fx.pop('猛打ラッシュ\n突入!!', sub: '${tenjou ? '天井' : 'ボーナス'}  $rushLeft打席', rainbow: true, size: 50, dur: 2.6, brush: true);
     Sfx.play('fanfare3');
     Sfx.play('kyuin');
     Hap.jackpot();
@@ -931,7 +932,7 @@ class Game extends ChangeNotifier {
       fx.flash(Colors.white, dur: .6, peak: 1);
       fx.strobe(times: 14, intervalMs: 55);
       fx.shake(strength: 18, dur: .9);
-      fx.pop('$split!!', rainbow: true, size: 46, dur: 3.0);
+      fx.pop('$split!!', rainbow: true, size: 52, dur: 3.0, brush: true);
       Sfx.play('fanfare3');
       Sfx.play('kyuin');
       Timer(const Duration(milliseconds: 1200), () => Sfx.play('fanfare3'));
@@ -946,7 +947,7 @@ class Game extends ChangeNotifier {
       fx.flash(Colors.white, dur: .4, peak: .9);
       fx.strobe(times: 8, intervalMs: 60);
       fx.shake(strength: 12, dur: .6);
-      fx.pop('$split!!', color: C.gold, size: 46, dur: 2.4);
+      fx.pop('$split!!', color: C.gold, size: 50, dur: 2.4, brush: true);
       Sfx.play('fanfare3');
       Hap.jackpot();
       fx.fireworks(sz, n: 6, colors: FxController.gold);

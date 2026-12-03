@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
 
+import 'pachi.dart';
+export 'pachi.dart';
 import 'theme.dart';
 
 class Settings {
@@ -103,7 +105,9 @@ class _Txt {
   final Offset? pos;
   final Color band;
   final double start, dur;
-  _Txt(this.text, this.sub, this.color, this.size, this.rainbow, this.kind, this.pos, this.band, this.start, this.dur);
+  final Pal? pal;
+  final bool brush;
+  _Txt(this.text, this.sub, this.color, this.size, this.rainbow, this.kind, this.pos, this.band, this.start, this.dur, {this.pal, this.brush = false});
 }
 
 class FxController extends ChangeNotifier {
@@ -171,8 +175,8 @@ class FxController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void pop(String text, {String? sub, Color color = Colors.white, double size = 52, bool rainbow = false, double dur = 1.4}) {
-    _texts.add(_Txt(text, sub, color, size, rainbow, 0, null, Colors.transparent, now, dur));
+  void pop(String text, {String? sub, Color color = Colors.white, double size = 52, bool rainbow = false, double dur = 1.4, Pal? pal, bool brush = false}) {
+    _texts.add(_Txt(text, sub, color, size, rainbow, 0, null, Colors.transparent, now, dur, pal: pal, brush: brush));
     notifyListeners();
   }
 
@@ -181,8 +185,8 @@ class FxController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4}) {
-    _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur));
+  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4, Pal? pal, bool brush = false}) {
+    _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur, pal: pal, brush: brush));
     notifyListeners();
   }
 
@@ -280,7 +284,7 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
         left: t.pos!.dx - 150,
         width: 300,
         top: t.pos!.dy - 20 - k * 110,
-        child: Opacity(opacity: op.clamp(0, 1), child: Center(child: OutlineText(t.text, style: T.dopa(t.size, color: t.color), stroke: 3, glow: t.color))),
+        child: Opacity(opacity: op.clamp(0, 1), child: Center(child: PachiText(t.text, size: t.size, pal: t.pal ?? palFor(t.color), t: fx.now, depth: .08))),
       );
     }
     if (t.kind == 2) {
@@ -295,13 +299,27 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
           Transform(
             alignment: Alignment.center,
             transform: Matrix4.skewY(-.07)..scaleByDouble(1, bandScale, 1, 1),
-            child: Container(decoration: BoxDecoration(color: t.band, boxShadow: [BoxShadow(color: t.band, blurRadius: 40)])),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, _shade(t.band, .35), t.band, _shade(t.band, -.45), t.band, _shade(t.band, .2), Colors.white],
+                  stops: const [0, .06, .3, .5, .7, .94, 1],
+                ),
+                boxShadow: [BoxShadow(color: t.band, blurRadius: 40)],
+              ),
+              child: CustomPaint(painter: _SpeedLines(fx.now), child: const SizedBox.expand()),
+            ),
           ),
           Transform.translate(
             offset: Offset(dx, 0),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: OutlineText(t.text, style: T.dopa(t.size), stroke: 5)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: PachiText(t.text, size: 40, pal: t.pal ?? _palForBand(t.band), brush: t.brush, t: fx.now, sparkle: true, depth: .1),
+              ),
             ),
           ),
         ]),
@@ -336,8 +354,8 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                OutlineText(t.text, style: T.dopa(t.size, color: t.color), stroke: 6, rainbow: t.rainbow, glow: t.rainbow ? Colors.white : t.color, shift: fx.now),
-                if (t.sub != null) OutlineText(t.sub!, style: T.dopa(t.size * .4, color: Colors.white), stroke: 4),
+                PachiText(t.text, size: t.size, pal: t.pal ?? (t.rainbow ? Pal.rainbow : palFor(t.color)), brush: t.brush, t: fx.now, sparkle: true, depth: .12, height: 1.1),
+                if (t.sub != null) PachiText(t.sub!, size: t.size * .42, pal: Pal.silver, t: fx.now, depth: .08),
               ]),
             ),
           ),
@@ -345,6 +363,40 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+Color _shade(Color c, double k) => k >= 0 ? Color.lerp(c, Colors.white, k)! : Color.lerp(c, Colors.black, -k)!;
+
+Pal _palForBand(Color b) {
+  final h = HSVColor.fromColor(b).hue;
+  if (h >= 255 && h < 320) return Pal.rainbow; // 紫帯 → 虹文字
+  if (h >= 30 && h < 70) return Pal.red; // 金帯 → 赤文字
+  if (h >= 180 && h < 255) return Pal.silver; // 青帯 → 銀文字
+  return Pal.gold; // 赤・緑帯 → 金文字
+}
+
+/// カットイン帯の集中線
+class _SpeedLines extends CustomPainter {
+  final double t;
+  _SpeedLines(this.t);
+  @override
+  void paint(Canvas c, Size s) {
+    final rnd = Random(3);
+    final p = Paint()..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 26; i++) {
+      final y = rnd.nextDouble() * s.height;
+      final len = 60 + rnd.nextDouble() * 160;
+      final sp = 900 + rnd.nextDouble() * 900;
+      final x = s.width - ((t * sp + rnd.nextDouble() * 2000) % (s.width + len * 2)) + len;
+      p
+        ..strokeWidth = 1 + rnd.nextDouble() * 2.5
+        ..color = Colors.white.withValues(alpha: .15 + rnd.nextDouble() * .35);
+      c.drawLine(Offset(x, y), Offset(x + len, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpeedLines o) => true;
 }
 
 class _PartPainter extends CustomPainter {

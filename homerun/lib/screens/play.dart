@@ -168,9 +168,9 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
         final frameC = g.koukaku > 0 ? const Color(0xFF10B85A) : C.gold;
         final reach = g.reels.reach;
         final msg = g.waitLever
-            ? '▼ ボタンで打席スタート！'
+            ? '▼ START!'
             : g.waitPush
-                ? 'PUSHボタンを押せ!!'
+                ? 'ボタンを押せ!!'
                 : reach == 2
                     ? 'スーパーリーチ!!'
                     : reach == 1
@@ -189,13 +189,17 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
             decoration: BoxDecoration(color: const Color(0xFF0A0D1E), borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
               SizedBox(
-                height: 30,
+                height: 40,
                 child: Center(
-                  child: rush && msg.isEmpty
-                      ? OutlineText('猛打ラッシュ  残り${g.rushLeft}打席  ${g.rushRuns}点', style: T.dopa(18), rainbow: true, shift: _anim.value, stroke: 3)
-                      : reach == 2 || g.waitPush
-                          ? OutlineText(msg, style: T.dopa(19), rainbow: true, shift: _anim.value, stroke: 3)
-                          : Text(msg, style: T.dopa(17, color: reach == 1 ? C.red : C.gold)),
+                  child: FittedBox(
+                    child: rush && msg.isEmpty
+                        ? PachiText('猛打ラッシュ 残り${g.rushLeft}打席 ${g.rushRuns}点', size: 20, pal: Pal.rainbow, t: _anim.value * 2, depth: .08)
+                        : reach == 2 || g.waitPush
+                            ? PachiText(msg, size: 21, pal: Pal.rainbow, brush: true, t: _anim.value * 2, sparkle: true, depth: .08)
+                            : msg.isEmpty
+                                ? const SizedBox()
+                                : PachiText(msg, size: 19, pal: reach == 1 ? Pal.red : Pal.gold, t: _anim.value * 2, depth: .08),
+                  ),
                 ),
               ),
               Expanded(child: _ReelWindow(reels: g.reels, t: _anim.value)),
@@ -227,7 +231,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
             boxShadow: on ? [BoxShadow(color: (push ? Colors.white : C.gold).withValues(alpha: .4 + .5 * pulse), blurRadius: 10 + 18 * pulse)] : null,
           ),
           child: push
-              ? OutlineText('PUSH!!', style: T.dopa(34, color: Colors.white), stroke: 6)
+              ? FittedBox(child: PachiText('PUSH!!', size: 40, pal: Pal.red, brush: true, t: _anim.value * 2, sparkle: true, depth: .1))
               : Text(lever ? 'START' : '変動中…', style: T.dopa(lever ? 30 : 20, color: lever ? Colors.black : Colors.white38)),
         ),
       ),
@@ -354,16 +358,10 @@ class _Digit extends StatelessWidget {
   const _Digit(this.d, {required this.size, this.blur = false, this.rainbow = false, this.glow = false, this.shift = 0});
   @override
   Widget build(BuildContext context) {
-    final col = digitColor(d);
     return Opacity(
-      opacity: blur ? .75 : 1,
-      child: OutlineText(
-        '$d',
-        style: T.dopa(size, color: col, height: 1).copyWith(shadows: [Shadow(color: col.withValues(alpha: glow ? 1 : .6), blurRadius: glow ? 30 : 14)]),
-        stroke: size * .09,
-        strokeColor: Colors.white,
-        rainbow: rainbow,
-        shift: shift,
+      opacity: blur ? .7 : 1,
+      child: FittedBox(
+        child: PachiText('$d', size: size, pal: rainbow ? Pal.rainbow : digitPal(d), t: shift * 2, sparkle: glow, shine: !blur, depth: blur ? .06 : .11, height: 1),
       ),
     );
   }

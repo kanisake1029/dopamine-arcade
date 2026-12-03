@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fx.dart';
@@ -33,6 +34,10 @@ Future<void> main() async {
   Settings.vib = Store.p.getBool('vib') ?? true;
   Settings.autoStop = Store.p.getBool('auto') ?? false;
   Sfx.init();
+  // 演出フォントを先読み（初回の文字化け防止）
+  try {
+    await GoogleFonts.pendingFonts([pachiFont(10), pachiFont(10, brush: true), T.dopa(10)]).timeout(const Duration(seconds: 5));
+  } catch (_) {}
   runApp(const HomerunApp());
 }
 

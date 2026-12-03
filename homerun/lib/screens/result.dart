@@ -35,16 +35,16 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
-    final (title, rb, col) = switch (widget.kind) {
-      'sayonara' => ('サヨナラ勝ち!!', true, C.gold),
-      'win' => ('勝利！', false, C.gold),
-      'lose' => ('敗戦…', false, C.dim),
-      _ => ('引き分け', false, Colors.white),
+    final (title, rb) = switch (widget.kind) {
+      'sayonara' => ('サヨナラ勝ち!!', true),
+      'win' => ('勝利!!', false),
+      'lose' => ('敗戦…', false),
+      _ => ('引き分け', false),
     };
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 24, 12, 32), children: [
-          Center(child: rb ? RainbowTitle(title, size: 48) : OutlineText(title, style: T.dopa(48, color: col), stroke: 5)),
+          Center(child: FittedBox(child: PachiTextAnim(title, size: 54, pal: rb ? Pal.rainbow : widget.kind == 'win' ? Pal.gold : Pal.silver, brush: rb || widget.kind == 'win', sparkle: widget.kind != 'lose'))),
           const SizedBox(height: 16),
           Scoreboard(g: g),
           const SizedBox(height: 14),
