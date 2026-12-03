@@ -364,7 +364,7 @@ class _Digit extends StatelessWidget {
       child: OverflowBox(
         maxWidth: double.infinity,
         maxHeight: double.infinity,
-        child: PachiText('$d', size: size * .8, pal: rainbow ? Pal.rainbow : digitPal(d), t: shift * 2, sparkle: glow, light: blur, depth: .11, height: 1),
+        child: PachiText('$d', size: size * .8, pal: rainbow ? Pal.rainbow : digitPal(d), t: shift * 2, sparkle: glow, light: blur, depth: .2, height: 1),
       ),
     );
   }

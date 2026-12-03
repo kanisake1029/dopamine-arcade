@@ -295,7 +295,7 @@ class Game extends ChangeNotifier {
   // ======================================================
   Future<String> play() async {
     try {
-      fx.cutin('⚾ PLAY BALL ⚾', band: const Color(0xFFE60033), dur: 1.3);
+      fx.cutin('PLAY BALL!!', band: const Color(0xFFE60033), dur: 1.3);
       Sfx.play('fanfare1');
       await wait(1300);
       for (inning = 1; inning <= maxInn; inning++) {

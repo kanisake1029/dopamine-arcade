@@ -34,6 +34,7 @@ Future<void> main() async {
   Settings.vib = Store.p.getBool('vib') ?? true;
   Settings.autoStop = Store.p.getBool('auto') ?? false;
   Sfx.init();
+  await initPachi();
   // 演出フォントを先読み（初回の文字化け防止）
   try {
     await GoogleFonts.pendingFonts([pachiFont(10), pachiFont(10, brush: true), T.dopa(10)]).timeout(const Duration(seconds: 5));
