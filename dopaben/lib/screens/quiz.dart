@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../fx.dart';
+import '../growth.dart';
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
@@ -105,6 +106,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       picked = i;
     });
     Repo.i.record(item.q.id, ok);
+    Growth.i.onAnswer(widget.subject.category, ok);
     final pos = at ?? Offset(screen.width / 2, screen.height * .6);
 
     double delta;
@@ -266,10 +268,12 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
 
   Future<bool> _confirmExit() async {
     if (idx == 0 && answering) return true;
+    final wasRunning = timer.isAnimating;
+    timer.stop(); // ダイアログ中は時間を止める
     final r = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('模試を中断しますか？'),
+        title: Text('${widget.title}を中断しますか？'),
         content: const Text('ここまでの解答は学習記録に残ります。'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('続ける')),
@@ -277,6 +281,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
         ],
       ),
     );
+    if (r != true && wasRunning && mounted && answering) timer.forward();
     return r == true;
   }
 

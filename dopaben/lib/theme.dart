@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// 色・フォント。
-/// 「ドパい」のは演出用のディスプレイフォント（Dela Gothic One）だけ。
+/// 「ドパい」のは演出用のディスプレイフォント（M PLUS Rounded 1c）だけ。
 /// 問題・解説は読みやすい Noto Sans JP / Noto Serif JP。
 class C {
   static const bg = Color(0xFF0B1020);
@@ -29,8 +29,8 @@ Color hex(String s) => Color(int.parse('FF${s.replaceFirst('#', '')}', radix: 16
 
 class T {
   /// 演出用（ドパ）フォント
-  static TextStyle dopa(double size, {Color color = Colors.white, double height = 1.1}) =>
-      GoogleFonts.delaGothicOne(fontSize: size, color: color, height: height);
+  static TextStyle dopa(double size, {Color color = Colors.white, double height = 1.15}) =>
+      GoogleFonts.mPlusRounded1c(fontSize: size, color: color, height: height, fontWeight: FontWeight.w700);
 
   /// 本文（読みやすさ重視）
   static TextStyle body(double size, {Color color = C.ink, FontWeight w = FontWeight.w500, double height = 1.7}) =>

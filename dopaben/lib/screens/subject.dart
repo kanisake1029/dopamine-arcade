@@ -4,6 +4,7 @@ import '../fx.dart';
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import 'growth_screens.dart';
 import 'quiz.dart';
 
 class SubjectScreen extends StatefulWidget {
@@ -50,6 +51,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
     Sfx.play('fanfare1');
     Hap.great();
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizScreen(subject: widget.subject, items: items, title: title)));
+    if (mounted) await runGrowthEvents(context);
     if (mounted) setState(() {});
   }
 

@@ -4,6 +4,7 @@ import '../fx.dart';
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
+import 'growth_screens.dart';
 import 'import_screen.dart';
 import 'subject.dart';
 
@@ -18,6 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Sfx.select();
     Hap.tap();
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
+    if (mounted) await runGrowthEvents(context);
     if (mounted) setState(() {});
   }
 
@@ -49,6 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _stat('今日', '${r.todayCount}', '問', C.blue),
                   _stat('累計正答率', '$rate', '%', C.green),
                 ]),
+                const SizedBox(height: 14),
+                GrowthCard(onChanged: () => setState(() {})),
               ]),
             ),
           ),

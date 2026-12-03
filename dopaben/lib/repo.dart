@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fx.dart';
+import 'growth.dart';
 import 'models.dart';
 
 class QStat {
@@ -41,6 +42,7 @@ class Repo {
     try {
       _imports = (jsonDecode(_p.getString('imports') ?? '[]') as List).cast<Map>();
     } catch (_) {}
+    await Growth.i.init(_p);
     await reload();
   }
 
