@@ -14,3 +14,8 @@
 flutter pub get
 flutter build apk --release
 ```
+
+## フォント
+
+- 筆文字: [衡山毛筆フォント](https://opentype.jp/kouzanmouhitufont.htm)（揮毫・作成: 青柳衡山 / 配布: 武蔵システム）— 無料・商用利用可
+- ゴシック: Dela Gothic One / Potta One / M PLUS Rounded 1c / Noto Sans JP（Google Fonts, SIL OFL）

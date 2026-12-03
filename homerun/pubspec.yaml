@@ -64,6 +64,10 @@ flutter:
     - assets/sfx/
   shaders:
     - shaders/pachi.frag
+  fonts:
+    - family: Kouzan
+      fonts:
+        - asset: assets/fonts/KouzanMouhitu.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

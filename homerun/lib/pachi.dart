@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// パチンコ演出風の文字（GPUシェーダー描画）。
@@ -41,13 +42,21 @@ Pal palFor(Color c) {
   return Pal.purple;
 }
 
-TextStyle pachiFont(double size, {bool brush = true, double height = 1.15}) =>
-    brush ? GoogleFonts.pottaOne(fontSize: size, height: height) : GoogleFonts.delaGothicOne(fontSize: size, height: height);
+/// 筆文字＝衡山毛筆フォント（青柳衡山 揮毫・商用利用可）、ゴシック＝Dela Gothic One
+TextStyle pachiFont(double size, {bool brush = true, double height = 1.15}) => brush
+    ? TextStyle(fontFamily: 'Kouzan', fontSize: size, height: height, fontFamilyFallback: [GoogleFonts.pottaOne().fontFamily!])
+    : GoogleFonts.delaGothicOne(fontSize: size, height: height);
 
 ui.FragmentProgram? _program;
 
 /// 起動時に1回呼ぶ（シェーダー読み込み）
 Future<void> initPachi() async {
+  try {
+    // 毛筆フォントを先に読み込む（未読込のまま描くと代替フォントでキャッシュされるため）
+    await (FontLoader('Kouzan')..addFont(rootBundle.load('assets/fonts/KouzanMouhitu.ttf'))).load();
+  } catch (e) {
+    debugPrint('Kouzan font load failed: $e');
+  }
   try {
     _program = await ui.FragmentProgram.fromAsset('shaders/pachi.frag');
   } catch (e) {
@@ -89,14 +98,18 @@ _Built _build(String text, double size, bool brush, double height, double depthK
 
   final plain = tp(base.copyWith(color: Colors.white));
   final depth = size * depthK;
-  final pad = size * .28;
-  final w = plain.width + pad * 2 + depth * .5, h = plain.height + pad * 2 + depth;
+  final pad = size * .34;
+  final slant = brush ? .16 : 0.0; // 筆文字は右に傾けて勢いを出す
+  final w = plain.width + pad * 2 + depth * .5 + plain.height * slant, h = plain.height + pad * 2 + depth;
   final at = Offset(pad, pad);
   final iw = (w * k).ceil(), ih = (h * k).ceil();
 
   // ch: 色チャンネル。本体＋太さ sw の縁取り＝膨張マスク
   void layer(Canvas c, Color ch, double sw, {double blur = 0}) {
     c.saveLayer(Rect.fromLTWH(0, 0, w, h), Paint()..blendMode = BlendMode.plus);
+    c.translate(0, at.dy + plain.height);
+    c.skew(-slant, 0);
+    c.translate(0, -(at.dy + plain.height));
     final mf = blur > 0 ? MaskFilter.blur(BlurStyle.normal, blur) : null;
     tp(base.copyWith(
         foreground: Paint()
@@ -126,16 +139,18 @@ _Built _build(String text, double size, bool brush, double height, double depthK
     return img;
   }
 
+  // 衡山は線が細めなので本体を太らせて極太に
+  final fat = brush ? size * (RegExp(r'^[0-9A-Za-z]{1,2}$').hasMatch(text) ? .11 : .045) : 0.0;
   const r = Color(0xFFFF0000), g = Color(0xFF00FF00), b = Color(0xFF0000FF);
   final sharp = render((c) {
-    layer(c, r, 0);
-    layer(c, g, size * .11);
-    layer(c, b, size * .27);
+    layer(c, r, fat);
+    layer(c, g, fat + size * .11);
+    layer(c, b, fat + size * .27);
   });
   final aux = render((c) {
-    layer(c, r, size * .33);
-    layer(c, g, size * .045);
-    layer(c, b, size * .4, blur: size * .1);
+    layer(c, r, fat + size * .33);
+    layer(c, g, fat + size * .045);
+    layer(c, b, fat + size * .4, blur: size * .1);
   });
   final blur = render((c) {
     c.drawImageRect(sharp, Rect.fromLTWH(0, 0, iw.toDouble(), ih.toDouble()), Rect.fromLTWH(0, 0, w, h),
@@ -177,7 +192,7 @@ class PachiText extends StatelessWidget {
     final b = _build(text, size, brush, height, depth, dpr);
     return CustomPaint(
       size: b.size,
-      painter: _PachiPainter(b, _pals[pal]!, t, sparkle && !light, shine, light, size, brush ? rough : rough * .4, depth, text.hashCode),
+      painter: _PachiPainter(b, _pals[pal]!, t, sparkle && !light, shine, light, size, brush ? rough * .45 : rough * .4, depth, text.hashCode),
     );
   }
 }

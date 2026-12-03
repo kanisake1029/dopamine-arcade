@@ -155,7 +155,7 @@ void main() {
   // かすれ：本体の縁の近くに毛先の筋で穴を開ける
   float edgeZone = smoothstep(0.62, 0.38, bl.r);
   float kasure = smoothstep(0.62, 0.9, vnoise(vec2(np.x * 1.6 + 9.0, np.y * 36.0)));
-  fill *= 1.0 - kasure * edgeZone * 0.9 * rough;
+  fill *= 1.0 - kasure * edgeZone * 0.5 * rough;
 
   vec2 uv = pos / uSize;
   vec3 fc;
