@@ -1,0 +1,851 @@
+{
+ "id": "kagaku",
+ "name": "化学 暗記",
+ "short": "化学",
+ "color": "#16a85a",
+ "category": "理科",
+ "font": "sans",
+ "decks": [
+  {
+   "id": "kagaku_0",
+   "name": "無機：色と反応",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "ナトリウム Na の炎色反応の色は？",
+     "choices": [
+      "黄",
+      "赤紫",
+      "黄緑",
+      "青緑"
+     ],
+     "answer": 0,
+     "exp": "炎色反応：Li 赤／Na 黄／K 赤紫／Ca 橙赤／Sr 紅／Ba 黄緑／Cu 青緑。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "カリウム K の炎色反応の色は？",
+     "choices": [
+      "赤紫",
+      "黄",
+      "橙赤",
+      "紅"
+     ],
+     "answer": 0,
+     "exp": "K は赤紫。「リアカー無きK村…」の語呂で覚える。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "銅 Cu の炎色反応の色は？",
+     "choices": [
+      "青緑",
+      "黄緑",
+      "赤",
+      "黄"
+     ],
+     "answer": 0,
+     "exp": "Cu は青緑。Ba の黄緑と混同しやすい。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "バリウム Ba の炎色反応の色は？",
+     "choices": [
+      "黄緑",
+      "青緑",
+      "赤紫",
+      "橙赤"
+     ],
+     "answer": 0,
+     "exp": "Ba は黄緑。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "リチウム Li の炎色反応の色は？",
+     "choices": [
+      "赤",
+      "黄",
+      "青緑",
+      "黄緑"
+     ],
+     "answer": 0,
+     "exp": "Li は赤。Sr は紅（深赤）。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "カルシウム Ca の炎色反応の色は？",
+     "choices": [
+      "橙赤",
+      "赤紫",
+      "黄緑",
+      "青緑"
+     ],
+     "answer": 0,
+     "exp": "Ca は橙赤。",
+     "tags": [
+      "炎色反応"
+     ],
+     "id": "kagaku_0_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "臭化銀 AgBr の沈殿の色は？",
+     "choices": [
+      "淡黄色",
+      "白色",
+      "黄色",
+      "黒色"
+     ],
+     "answer": 0,
+     "exp": "AgCl 白／AgBr 淡黄／AgI 黄。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "ヨウ化銀 AgI の沈殿の色は？",
+     "choices": [
+      "黄色",
+      "淡黄色",
+      "白色",
+      "赤褐色"
+     ],
+     "answer": 0,
+     "exp": "AgI は黄色。AgBr の淡黄色と区別する。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "クロム酸銀 Ag₂CrO₄ の沈殿の色は？",
+     "choices": [
+      "赤褐色",
+      "黄色",
+      "白色",
+      "青白色"
+     ],
+     "answer": 0,
+     "exp": "Ag₂CrO₄ は赤褐色（暗赤色）。PbCrO₄・BaCrO₄ は黄色。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "水酸化鉄(Ⅲ) の沈殿の色は？",
+     "choices": [
+      "赤褐色",
+      "緑白色",
+      "青白色",
+      "白色"
+     ],
+     "answer": 0,
+     "exp": "Fe(OH)₃ 赤褐色。Fe(OH)₂ は緑白色。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_9",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "水酸化銅(Ⅱ) Cu(OH)₂ の沈殿の色は？",
+     "choices": [
+      "青白色",
+      "赤褐色",
+      "黒色",
+      "淡黄色"
+     ],
+     "answer": 0,
+     "exp": "Cu(OH)₂ は青白色。加熱すると黒色の CuO になる。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_10",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "硫化亜鉛 ZnS の沈殿の色は？",
+     "choices": [
+      "白色",
+      "黒色",
+      "黄色",
+      "淡赤色"
+     ],
+     "answer": 0,
+     "exp": "硫化物の多くは黒色だが、ZnS は白色（CdS 黄色、MnS 淡赤色）。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_11",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "硫化銅(Ⅱ) CuS の沈殿の色は？",
+     "choices": [
+      "黒色",
+      "白色",
+      "黄色",
+      "青色"
+     ],
+     "answer": 0,
+     "exp": "CuS は黒色。酸性条件でも沈殿する。",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_12",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "次の塩化物のうち、熱水に溶けるものは？",
+     "choices": [
+      "PbCl₂",
+      "AgCl",
+      "Hg₂Cl₂",
+      "BaSO₄"
+     ],
+     "answer": 0,
+     "exp": "PbCl₂ は冷水に溶けにくいが熱水には溶ける。（BaSO₄ は塩化物ではない）",
+     "tags": [
+      "沈殿"
+     ],
+     "id": "kagaku_0_13",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "AgCl の沈殿を溶かすことができる試薬は？",
+     "choices": [
+      "アンモニア水",
+      "希塩酸",
+      "水",
+      "希硫酸"
+     ],
+     "answer": 0,
+     "exp": "アンモニア水を加えるとジアンミン銀(Ⅰ)イオン [Ag(NH₃)₂]⁺ となって溶ける。",
+     "tags": [
+      "錯イオン"
+     ],
+     "id": "kagaku_0_14",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Cu(OH)₂ に過剰のアンモニア水を加えると何色の溶液になる？",
+     "choices": [
+      "深青色",
+      "無色",
+      "黄色",
+      "赤紫色"
+     ],
+     "answer": 0,
+     "exp": "テトラアンミン銅(Ⅱ)イオン [Cu(NH₃)₄]²⁺ が生じて深青色になる。",
+     "tags": [
+      "錯イオン"
+     ],
+     "id": "kagaku_0_15",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "次のうち、両性元素でないものは？",
+     "choices": [
+      "Mg",
+      "Al",
+      "Zn",
+      "Sn"
+     ],
+     "answer": 0,
+     "exp": "両性元素は Al・Zn・Sn・Pb（あ・あ・すん・なり）。酸にも強塩基にも溶ける。",
+     "tags": [
+      "金属"
+     ],
+     "id": "kagaku_0_16",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "濃硝酸に入れると不動態となり溶けない金属は？",
+     "choices": [
+      "Al",
+      "Cu",
+      "Ag",
+      "Zn"
+     ],
+     "answer": 0,
+     "exp": "Al・Fe・Ni は濃硝酸で表面に緻密な酸化被膜ができ不動態となる。",
+     "tags": [
+      "金属"
+     ],
+     "id": "kagaku_0_17",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "次の金属のうち、イオン化傾向が最も大きいものは？",
+     "choices": [
+      "K",
+      "Ca",
+      "Na",
+      "Mg"
+     ],
+     "answer": 0,
+     "exp": "Li>K>Ca>Na>Mg>Al>Zn>Fe>Ni>Sn>Pb>(H₂)>Cu>Hg>Ag>Pt>Au。",
+     "tags": [
+      "金属"
+     ],
+     "id": "kagaku_0_18",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "王水とは、濃塩酸と濃硝酸をどの体積比で混ぜたものか？",
+     "choices": [
+      "3：1",
+      "1：3",
+      "1：1",
+      "2：1"
+     ],
+     "answer": 0,
+     "exp": "濃塩酸：濃硝酸＝3：1。Au や Pt も溶かす。",
+     "tags": [
+      "金属"
+     ],
+     "id": "kagaku_0_19",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kagaku_1",
+   "name": "気体",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "黄緑色の有毒な気体は？",
+     "choices": [
+      "Cl₂",
+      "NO₂",
+      "O₃",
+      "H₂S"
+     ],
+     "answer": 0,
+     "exp": "塩素 Cl₂ は黄緑色・刺激臭。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "赤褐色の気体は？",
+     "choices": [
+      "NO₂",
+      "Cl₂",
+      "NO",
+      "SO₂"
+     ],
+     "answer": 0,
+     "exp": "二酸化窒素 NO₂ は赤褐色。NO は無色。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "腐卵臭をもつ気体は？",
+     "choices": [
+      "H₂S",
+      "NH₃",
+      "SO₂",
+      "HCl"
+     ],
+     "answer": 0,
+     "exp": "硫化水素 H₂S は腐卵臭・有毒で還元性がある。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "石灰水を白く濁らせる気体は？",
+     "choices": [
+      "CO₂",
+      "O₂",
+      "H₂",
+      "N₂"
+     ],
+     "answer": 0,
+     "exp": "CO₂＋Ca(OH)₂→CaCO₃↓＋H₂O。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "上方置換で捕集するのが適切な気体は？",
+     "choices": [
+      "NH₃",
+      "HCl",
+      "CO₂",
+      "H₂"
+     ],
+     "answer": 0,
+     "exp": "NH₃ は水に非常によく溶け、空気より軽いので上方置換。H₂ は水上置換。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "水上置換で捕集するのが適切な気体は？",
+     "choices": [
+      "H₂",
+      "NH₃",
+      "HCl",
+      "SO₂"
+     ],
+     "answer": 0,
+     "exp": "水に溶けにくい気体（H₂・O₂・N₂・NO・CO など）は水上置換。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "アンモニアの乾燥剤として適切なものは？",
+     "choices": [
+      "ソーダ石灰",
+      "塩化カルシウム",
+      "濃硫酸",
+      "十酸化四リン"
+     ],
+     "answer": 0,
+     "exp": "塩基性の NH₃ は酸性乾燥剤と反応する。CaCl₂ とも化合物をつくるので使えない。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "濃塩酸をつけたガラス棒を近づけると白煙を生じる気体は？",
+     "choices": [
+      "NH₃",
+      "CO₂",
+      "O₂",
+      "Cl₂"
+     ],
+     "answer": 0,
+     "exp": "NH₃＋HCl→NH₄Cl（白煙）。アンモニアの検出法。",
+     "tags": [
+      "気体"
+     ],
+     "id": "kagaku_1_7",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kagaku_2",
+   "name": "有機・高分子",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "ヨードホルム反応を示す化合物は？",
+     "choices": [
+      "エタノール",
+      "メタノール",
+      "酢酸",
+      "1-プロパノール"
+     ],
+     "answer": 0,
+     "exp": "CH₃CH(OH)− または CH₃CO− の構造をもつと、黄色の CHI₃ が沈殿する。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "銀鏡反応を示す化合物は？",
+     "choices": [
+      "アセトアルデヒド",
+      "アセトン",
+      "エタノール",
+      "酢酸"
+     ],
+     "answer": 0,
+     "exp": "ホルミル基（アルデヒド基）−CHO をもつ化合物が示す（ギ酸も示す）。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "フェーリング液を還元したときに生じる赤色沈殿は？",
+     "choices": [
+      "Cu₂O",
+      "CuO",
+      "Ag",
+      "CuS"
+     ],
+     "answer": 0,
+     "exp": "酸化銅(Ⅰ) Cu₂O の赤色沈殿が生じる。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "フェノール類の検出に用いる試薬は？",
+     "choices": [
+      "塩化鉄(Ⅲ)水溶液",
+      "さらし粉水溶液",
+      "臭素水",
+      "ニンヒドリン溶液"
+     ],
+     "answer": 0,
+     "exp": "FeCl₃ 水溶液で青紫〜赤紫色に呈色する。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "アニリンをさらし粉水溶液で検出したときの色は？",
+     "choices": [
+      "赤紫色",
+      "青紫色",
+      "黄色",
+      "深青色"
+     ],
+     "answer": 0,
+     "exp": "アニリンはさらし粉で赤紫色に呈色する。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "C=C 二重結合の検出に用いられる操作は？",
+     "choices": [
+      "臭素水の赤褐色が消える",
+      "石灰水が白濁する",
+      "銀鏡ができる",
+      "黄色沈殿が生じる"
+     ],
+     "answer": 0,
+     "exp": "付加反応で Br₂ が消費され、臭素水の赤褐色が脱色される。",
+     "tags": [
+      "有機"
+     ],
+     "id": "kagaku_2_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "還元性を示さない糖は？",
+     "choices": [
+      "スクロース",
+      "グルコース",
+      "マルトース",
+      "フルクトース"
+     ],
+     "answer": 0,
+     "exp": "スクロースは還元性を示す部分どうしで結合しているため還元性がない。",
+     "tags": [
+      "糖"
+     ],
+     "id": "kagaku_2_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "ヨウ素デンプン反応の色は？",
+     "choices": [
+      "青紫色",
+      "赤紫色",
+      "黄色",
+      "深青色"
+     ],
+     "answer": 0,
+     "exp": "デンプンのらせん構造に I₂ が入り込み青紫色を示す。",
+     "tags": [
+      "糖"
+     ],
+     "id": "kagaku_2_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "ビウレット反応で検出できるものは？",
+     "choices": [
+      "ペプチド結合を2つ以上もつ物質",
+      "ベンゼン環をもつアミノ酸",
+      "硫黄を含むアミノ酸",
+      "すべてのアミノ酸"
+     ],
+     "answer": 0,
+     "exp": "NaOH と CuSO₄ で赤紫色。トリペプチド以上で陽性。",
+     "tags": [
+      "タンパク質"
+     ],
+     "id": "kagaku_2_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "キサントプロテイン反応で、濃硝酸を加えて加熱したときの色は？",
+     "choices": [
+      "黄色",
+      "赤紫色",
+      "青紫色",
+      "黒色"
+     ],
+     "answer": 0,
+     "exp": "ベンゼン環のニトロ化により黄色。アンモニア水で塩基性にすると橙黄色。",
+     "tags": [
+      "タンパク質"
+     ],
+     "id": "kagaku_2_9",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "ニンヒドリン反応で検出できるのは？",
+     "choices": [
+      "アミノ基",
+      "ペプチド結合",
+      "ベンゼン環",
+      "硫黄"
+     ],
+     "answer": 0,
+     "exp": "アミノ酸のアミノ基と反応して青紫〜赤紫色を示す。",
+     "tags": [
+      "タンパク質"
+     ],
+     "id": "kagaku_2_10",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kagaku_3",
+   "name": "理論の基本",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "標準状態（0℃, 1.013×10⁵ Pa）で気体 1 mol の体積は？",
+     "choices": [
+      "22.4 L",
+      "24.8 L",
+      "11.2 L",
+      "1.0 L"
+     ],
+     "answer": 0,
+     "exp": "理想気体1 molは標準状態で22.4 L。",
+     "tags": [
+      "理論"
+     ],
+     "id": "kagaku_3_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "アボガドロ定数はおよそいくらか？",
+     "choices": [
+      "6.0×10²³ /mol",
+      "6.0×10²² /mol",
+      "3.0×10⁸ /mol",
+      "9.6×10⁴ /mol"
+     ],
+     "answer": 0,
+     "exp": "1 mol あたりの粒子数。9.65×10⁴ C/mol はファラデー定数。",
+     "tags": [
+      "理論"
+     ],
+     "id": "kagaku_3_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "過酸化水素 H₂O₂ 中の O の酸化数は？",
+     "choices": [
+      "−1",
+      "−2",
+      "0",
+      "+1"
+     ],
+     "answer": 0,
+     "exp": "H を +1 とすると、2×(+1)＋2x＝0 より x＝−1。",
+     "tags": [
+      "理論"
+     ],
+     "id": "kagaku_3_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "17族元素の総称は？",
+     "choices": [
+      "ハロゲン",
+      "貴ガス",
+      "アルカリ金属",
+      "アルカリ土類金属"
+     ],
+     "answer": 0,
+     "exp": "F・Cl・Br・I など。18族は貴ガス、1族（H以外）はアルカリ金属。",
+     "tags": [
+      "理論"
+     ],
+     "id": "kagaku_3_3",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  }
+ ]
+}

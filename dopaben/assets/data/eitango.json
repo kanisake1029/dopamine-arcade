@@ -1,0 +1,717 @@
+{
+ "id": "eitango",
+ "name": "英単語",
+ "short": "英単",
+ "color": "#2f7bff",
+ "category": "英語",
+ "font": "sans",
+ "decks": [
+  {
+   "id": "eitango_0",
+   "name": "共テ頻出 英単語",
+   "questions": [
+    {
+     "type": "term",
+     "term": "abandon",
+     "meaning": "捨てる・断念する",
+     "note": "",
+     "id": "eitango_0_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "acquire",
+     "meaning": "習得する・獲得する",
+     "note": "",
+     "id": "eitango_0_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "adapt",
+     "meaning": "適応する・適応させる",
+     "note": "",
+     "id": "eitango_0_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "affect",
+     "meaning": "影響を与える",
+     "note": "",
+     "id": "eitango_0_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "anxious",
+     "meaning": "心配して・切望して",
+     "note": "",
+     "id": "eitango_0_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "apparent",
+     "meaning": "明らかな・見かけ上の",
+     "note": "",
+     "id": "eitango_0_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "appreciate",
+     "meaning": "正しく評価する・感謝する",
+     "note": "",
+     "id": "eitango_0_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "assume",
+     "meaning": "仮定する・思い込む",
+     "note": "",
+     "id": "eitango_0_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "attempt",
+     "meaning": "試み・試みる",
+     "note": "",
+     "id": "eitango_0_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "available",
+     "meaning": "利用できる・手に入る",
+     "note": "",
+     "id": "eitango_0_9",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "aware",
+     "meaning": "気づいて・知って",
+     "note": "",
+     "id": "eitango_0_10",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "benefit",
+     "meaning": "利益・恩恵",
+     "note": "",
+     "id": "eitango_0_11",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "capable",
+     "meaning": "能力がある",
+     "note": "",
+     "id": "eitango_0_12",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "characteristic",
+     "meaning": "特徴・特有の",
+     "note": "",
+     "id": "eitango_0_13",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "circumstance",
+     "meaning": "状況・事情",
+     "note": "",
+     "id": "eitango_0_14",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "colleague",
+     "meaning": "同僚",
+     "note": "",
+     "id": "eitango_0_15",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "compare",
+     "meaning": "比較する・たとえる",
+     "note": "",
+     "id": "eitango_0_16",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "concentrate",
+     "meaning": "集中する",
+     "note": "",
+     "id": "eitango_0_17",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "conclude",
+     "meaning": "結論づける・終える",
+     "note": "",
+     "id": "eitango_0_18",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "consequence",
+     "meaning": "結果・重要性",
+     "note": "",
+     "id": "eitango_0_19",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "consider",
+     "meaning": "よく考える・みなす",
+     "note": "",
+     "id": "eitango_0_20",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "consume",
+     "meaning": "消費する",
+     "note": "",
+     "id": "eitango_0_21",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "contribute",
+     "meaning": "貢献する・寄付する",
+     "note": "",
+     "id": "eitango_0_22",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "convenient",
+     "meaning": "便利な・都合のよい",
+     "note": "",
+     "id": "eitango_0_23",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "crucial",
+     "meaning": "極めて重要な",
+     "note": "",
+     "id": "eitango_0_24",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "decline",
+     "meaning": "減少する・断る",
+     "note": "",
+     "id": "eitango_0_25",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "demand",
+     "meaning": "要求・需要",
+     "note": "",
+     "id": "eitango_0_26",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "deny",
+     "meaning": "否定する・与えない",
+     "note": "",
+     "id": "eitango_0_27",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "deserve",
+     "meaning": "〜に値する",
+     "note": "",
+     "id": "eitango_0_28",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "determine",
+     "meaning": "決定する・決心させる",
+     "note": "",
+     "id": "eitango_0_29",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "distinguish",
+     "meaning": "区別する",
+     "note": "",
+     "id": "eitango_0_30",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "efficient",
+     "meaning": "効率的な",
+     "note": "",
+     "id": "eitango_0_31",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "eliminate",
+     "meaning": "取り除く・排除する",
+     "note": "",
+     "id": "eitango_0_32",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "emphasize",
+     "meaning": "強調する",
+     "note": "",
+     "id": "eitango_0_33",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "encourage",
+     "meaning": "励ます・促す",
+     "note": "",
+     "id": "eitango_0_34",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "enormous",
+     "meaning": "莫大な・巨大な",
+     "note": "",
+     "id": "eitango_0_35",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "establish",
+     "meaning": "設立する・確立する",
+     "note": "",
+     "id": "eitango_0_36",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "evaluate",
+     "meaning": "評価する",
+     "note": "",
+     "id": "eitango_0_37",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "evidence",
+     "meaning": "証拠",
+     "note": "",
+     "id": "eitango_0_38",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "exaggerate",
+     "meaning": "誇張する",
+     "note": "",
+     "id": "eitango_0_39",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "expand",
+     "meaning": "拡大する・広がる",
+     "note": "",
+     "id": "eitango_0_40",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "generate",
+     "meaning": "生み出す・発生させる",
+     "note": "",
+     "id": "eitango_0_41",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ignore",
+     "meaning": "無視する",
+     "note": "",
+     "id": "eitango_0_42",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "imitate",
+     "meaning": "まねる・模倣する",
+     "note": "",
+     "id": "eitango_0_43",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "impose",
+     "meaning": "課す・押しつける",
+     "note": "",
+     "id": "eitango_0_44",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "indicate",
+     "meaning": "示す・指し示す",
+     "note": "",
+     "id": "eitango_0_45",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "inevitable",
+     "meaning": "避けられない",
+     "note": "",
+     "id": "eitango_0_46",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "insist",
+     "meaning": "主張する・言い張る",
+     "note": "",
+     "id": "eitango_0_47",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "investigate",
+     "meaning": "調査する",
+     "note": "",
+     "id": "eitango_0_48",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "maintain",
+     "meaning": "維持する・主張する",
+     "note": "",
+     "id": "eitango_0_49",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "obtain",
+     "meaning": "得る・手に入れる",
+     "note": "",
+     "id": "eitango_0_50",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "obvious",
+     "meaning": "明白な",
+     "note": "",
+     "id": "eitango_0_51",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "participate",
+     "meaning": "参加する",
+     "note": "",
+     "id": "eitango_0_52",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "perceive",
+     "meaning": "知覚する・気づく",
+     "note": "",
+     "id": "eitango_0_53",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "persuade",
+     "meaning": "説得する",
+     "note": "",
+     "id": "eitango_0_54",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "predict",
+     "meaning": "予測する",
+     "note": "",
+     "id": "eitango_0_55",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "preserve",
+     "meaning": "保存する・保護する",
+     "note": "",
+     "id": "eitango_0_56",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "prevent",
+     "meaning": "妨げる・防ぐ",
+     "note": "",
+     "id": "eitango_0_57",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "previous",
+     "meaning": "以前の・前の",
+     "note": "",
+     "id": "eitango_0_58",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "reject",
+     "meaning": "拒絶する",
+     "note": "",
+     "id": "eitango_0_59",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "rely",
+     "meaning": "頼る・当てにする",
+     "note": "",
+     "id": "eitango_0_60",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "remarkable",
+     "meaning": "注目すべき・驚くべき",
+     "note": "",
+     "id": "eitango_0_61",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "require",
+     "meaning": "必要とする・要求する",
+     "note": "",
+     "id": "eitango_0_62",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "resemble",
+     "meaning": "〜に似ている",
+     "note": "",
+     "id": "eitango_0_63",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "significant",
+     "meaning": "重要な・かなりの",
+     "note": "",
+     "id": "eitango_0_64",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "sufficient",
+     "meaning": "十分な",
+     "note": "",
+     "id": "eitango_0_65",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "survive",
+     "meaning": "生き残る・切り抜ける",
+     "note": "",
+     "id": "eitango_0_66",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "tend",
+     "meaning": "傾向がある・世話をする",
+     "note": "",
+     "id": "eitango_0_67",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "vary",
+     "meaning": "変わる・異なる",
+     "note": "",
+     "id": "eitango_0_68",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "reduce",
+     "meaning": "減らす",
+     "note": "",
+     "id": "eitango_0_69",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ],
+   "termMode": "both"
+  }
+ ]
+}

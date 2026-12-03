@@ -1,0 +1,520 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../fx.dart';
+import '../models.dart';
+import '../repo.dart';
+import '../theme.dart';
+import '../widgets.dart';
+import 'result.dart';
+
+class Wrong {
+  final QuizItem item;
+  final String? picked;
+  Wrong(this.item, this.picked);
+}
+
+class QuizScreen extends StatefulWidget {
+  final Subject subject;
+  final List<QuizItem> items;
+  final String title;
+  const QuizScreen({super.key, required this.subject, required this.items, required this.title});
+  @override
+  State<QuizScreen> createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateMixin {
+  static const timeLimit = 20;
+  int idx = 0;
+  double dev = 50;
+  int combo = 0, maxCombo = 0, correct = 0, fast = 0;
+  bool zone = false;
+  late List<int> judges = targets.map((t) => judgeOf(50, t.th)).toList();
+  final List<int?> spin = List.filled(targets.length, null);
+  final wrongs = <Wrong>[];
+
+  bool answering = true, busy = false, showExp = false;
+  int? picked;
+  Offset? _tapPos;
+  int lastBeat = -1;
+  DateTime qStart = DateTime.now();
+  late final AnimationController timer = AnimationController(vsync: this, duration: const Duration(seconds: timeLimit));
+  Timer? autoNext, beat;
+  final scroll = ScrollController();
+  final expKey = GlobalKey();
+  final List<GlobalKey> lampKeys = List.generate(targets.length, (_) => GlobalKey());
+  final devKey = GlobalKey();
+
+  QuizItem get item => widget.items[idx];
+  bool get serif => widget.subject.font == 'serif';
+
+  @override
+  void initState() {
+    super.initState();
+    timer.addListener(_onTimer);
+    timer.addStatusListener((s) {
+      if (s == AnimationStatus.completed && answering) _answer(null, null);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      fx.cutin('📝 ${widget.title} 開始', band: const Color(0xFF1A3CFF), dur: 1.1);
+      _startQ();
+    });
+  }
+
+  @override
+  void dispose() {
+    timer.dispose();
+    autoNext?.cancel();
+    beat?.cancel();
+    scroll.dispose();
+    super.dispose();
+  }
+
+  void _startQ() {
+    qStart = DateTime.now();
+    lastBeat = -1;
+    if (Settings.timer) timer.forward(from: 0);
+  }
+
+  void _onTimer() {
+    final rem = timeLimit * (1 - timer.value);
+    if (rem < 5 && rem.floor() != lastBeat && answering) {
+      lastBeat = rem.floor();
+      Sfx.play('heartbeat');
+      Hap.heartbeat();
+    }
+    setState(() {});
+  }
+
+  Size get screen => MediaQuery.of(context).size;
+  Offset _center(GlobalKey k) {
+    final b = k.currentContext?.findRenderObject() as RenderBox?;
+    if (b == null) return Offset(screen.width / 2, screen.height / 2);
+    return b.localToGlobal(b.size.center(Offset.zero));
+  }
+
+  Future<void> _answer(int? i, Offset? at) async {
+    if (!answering) return;
+    timer.stop();
+    final secs = DateTime.now().difference(qStart).inMilliseconds / 1000;
+    final ok = i == item.correct;
+    setState(() {
+      answering = false;
+      busy = true;
+      picked = i;
+    });
+    Repo.i.record(item.q.id, ok);
+    final pos = at ?? Offset(screen.width / 2, screen.height * .6);
+
+    double delta;
+    if (ok) {
+      combo++;
+      correct++;
+      if (combo > maxCombo) maxCombo = combo;
+      final isFast = secs < 5;
+      if (isFast) fast++;
+      var gain = .6 + .12 * (combo > 10 ? 10 : combo) + (isFast ? .3 : 0);
+      if (zone) gain *= 1.5;
+      gain *= ((86 - dev) / 36).clamp(.22, 2.0);
+      delta = (gain * 10).round() / 10;
+      if (delta < .1) delta = .1;
+      // ---- 正解演出（コンボで段階的に派手に） ----
+      Sfx.ding(combo - 1);
+      combo >= 5 ? Hap.great() : Hap.good();
+      fx.burst(pos,
+          count: 18 + combo * 6,
+          colors: zone ? FxController.rainbow : (combo >= 3 ? FxController.gold : FxController.blue),
+          speed: 360 + combo * 30.0,
+          shape: combo >= 5 ? 2 : 0);
+      fx.float('偏差値 +${delta.toStringAsFixed(1)}', pos.translate(0, -30), color: zone ? C.gold : const Color(0xFF8DFFBC), size: 22 + (combo > 8 ? 8 : combo) * 1.5);
+      if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('⚡即答ボーナス', pos.translate(0, -70), color: C.blue, size: 18));
+      if (combo >= 2) {
+        fx.pop('$combo COMBO!', sub: combo >= 10 ? '神ってる!!' : combo >= 5 ? '止まらない!' : null, color: combo >= 5 ? C.gold : Colors.white, rainbow: combo >= 10, size: 34 + (combo > 10 ? 10 : combo) * 3.0, dur: .9);
+      }
+      if (combo >= 5) fx.shake(strength: 3 + (combo > 10 ? 10 : combo) * .5, dur: .3);
+    } else {
+      if (zone) {
+        zone = false;
+        beat?.cancel();
+        fx.float('ZONE 終了…', Offset(screen.width / 2, screen.height * .35), color: C.dim);
+      }
+      combo = 0;
+      delta = -1.8;
+      Sfx.play('buzzer');
+      Hap.bad();
+      fx.flash(const Color(0xFFFF0033), dur: .3, peak: .3);
+      fx.shake(strength: 6, dur: .3);
+      if (i == null) fx.pop('TIME UP', color: C.red, size: 40, dur: .9);
+      wrongs.add(Wrong(item, i == null ? null : item.options[i]));
+    }
+
+    // ---- 偏差値・順位のロール ----
+    final from = dev;
+    final to = (dev + delta).clamp(25.0, 85.0);
+    setState(() => dev = to);
+    if (ok) {
+      for (var k = 0; k < 12; k++) {
+        Timer(Duration(milliseconds: k * 55), Sfx.tick);
+      }
+    } else {
+      Sfx.play('down');
+    }
+    await Future.delayed(Duration(milliseconds: ok ? 750 : 450));
+    if (!mounted) return;
+    if (from < 60 && to >= 60) _milestone('偏差値60突破!!', C.green, false);
+    if (from < 70 && to >= 70) _milestone('偏差値70突破!!!', C.gold, true);
+
+    // ---- 判定ランプ ----
+    for (var t = 0; t < targets.length; t++) {
+      final nj = judgeOf(to, targets[t].th);
+      if (nj != judges[t]) await _roulette(t, judges[t], nj);
+      if (!mounted) return;
+    }
+
+    // ---- ZONE ----
+    if (ok && combo >= 5 && !zone) {
+      zone = true;
+      fx.cutin('⚡ ZONE 突入 ⚡ 上昇量×1.5', band: const Color(0xFF7A2CFF), dur: 1.5);
+      Sfx.play('kyuin');
+      Hap.big();
+      fx.strobe(times: 6);
+      beat?.cancel();
+      beat = Timer.periodic(const Duration(milliseconds: 700), (_) {
+        if (zone) Sfx.play('heartbeat', vol: .5);
+      });
+    }
+    if (ok && combo > 0 && combo % 10 == 0) {
+      fx.fireworks(screen, n: 5);
+      Sfx.play('fanfare3');
+      Hap.jackpot();
+    }
+
+    setState(() {
+      busy = false;
+      showExp = true;
+    });
+    await Future.delayed(const Duration(milliseconds: 60));
+    final ec = expKey.currentContext;
+    if (ec != null && mounted) {
+      // ignore: use_build_context_synchronously
+      Scrollable.ensureVisible(ec, duration: const Duration(milliseconds: 300), alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    }
+    if (ok && Settings.autoNext) autoNext = Timer(const Duration(milliseconds: 1900), _next);
+  }
+
+  void _milestone(String text, Color c, bool big) {
+    fx.cutin(text, band: c.withValues(alpha: .9), dur: 1.4);
+    Sfx.play('levelup');
+    Hap.big();
+    fx.confettiRain(screen, count: big ? 160 : 80, colors: big ? FxController.rainbow : FxController.gold);
+  }
+
+  Future<void> _roulette(int t, int from, int to) async {
+    final up = to > from;
+    final steps = up ? 14 + to * 2 : 6;
+    for (var s = 0; s < steps; s++) {
+      setState(() => spin[t] = up ? s % 5 : (from - (s % 2) + 5) % 5);
+      Sfx.roulette(s);
+      await Future.delayed(Duration(milliseconds: up ? 30 + s * 4 : 50));
+      if (!mounted) return;
+    }
+    setState(() {
+      spin[t] = null;
+      judges[t] = to;
+    });
+    final c = _center(lampKeys[t]);
+    if (!up) return;
+    if (to == 4) {
+      fx.pop('${targets[t].name}\nA判定!!', rainbow: true, size: 46, dur: 1.8);
+      Sfx.play('fanfare3');
+      Sfx.play('kyuin');
+      Hap.jackpot();
+      fx.strobe(times: 10, intervalMs: 60);
+      fx.fireworks(screen, n: 6);
+      fx.shake(strength: 10, dur: .6);
+      await Future.delayed(const Duration(milliseconds: 900));
+    } else {
+      Sfx.play('coin');
+      to >= 3 ? Hap.great() : Hap.good();
+      fx.burst(c, count: 30, colors: to >= 3 ? FxController.red : (to == 2 ? FxController.green : FxController.blue), speed: 300, shape: 1, size: 3.5, gravity: 200);
+      fx.float('${judgeLetters[to]}判定にUP!', c.translate(0, -14), color: to == 3 ? const Color(0xFFFF8A9E) : Colors.white, size: 18);
+      if (to == 3) fx.flash(C.red, dur: .2, peak: .25);
+    }
+  }
+
+  void _next() {
+    autoNext?.cancel();
+    if (busy || answering) return;
+    Sfx.select();
+    if (idx + 1 >= widget.items.length) {
+      beat?.cancel();
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs),
+      ));
+      return;
+    }
+    setState(() {
+      idx++;
+      answering = true;
+      showExp = false;
+      picked = null;
+    });
+    if (scroll.hasClients) scroll.jumpTo(0);
+    _startQ();
+  }
+
+  Future<bool> _confirmExit() async {
+    if (idx == 0 && answering) return true;
+    final r = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('模試を中断しますか？'),
+        content: const Text('ここまでの解答は学習記録に残ります。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('続ける')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('中断する')),
+        ],
+      ),
+    );
+    return r == true;
+  }
+
+  /* ================= UI ================= */
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmExit() && context.mounted) {
+          beat?.cancel();
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(children: [
+            _hud(),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _questionCard(),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < item.options.length; i++) _choice(i),
+                  if (showExp) _explanation(),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  // ---- 上部HUD（ここだけドパい） ----
+  Widget _hud() {
+    final rem = 1 - timer.value;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          colors: zone ? [const Color(0xFF3A1A6B), const Color(0xFF1B1240)] : [C.panel2, C.panel],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: zone ? C.gold : C.line, width: zone ? 2 : 1),
+        boxShadow: zone ? [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 20)] : null,
+      ),
+      child: Column(children: [
+        Row(children: [
+          InkWell(
+            onTap: () async {
+              if (await _confirmExit() && mounted) {
+                beat?.cancel();
+                // ignore: use_build_context_synchronously
+                Navigator.of(context).pop();
+              }
+            },
+            child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close, color: C.dim, size: 20)),
+          ),
+          const SizedBox(width: 4),
+          Text('${widget.subject.name}・${widget.title}', style: T.body(12, color: C.dim, height: 1.2)),
+          const Spacer(),
+          Text('${idx + 1}/${widget.items.length}', style: T.body(12, color: C.dim, height: 1.2)),
+          const SizedBox(width: 10),
+          AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 200),
+            style: T.dopa(combo >= 3 ? 16 : 13, color: zone ? C.gold : (combo >= 3 ? C.gold : Colors.white)),
+            child: Text(zone ? '🔥ZONE $combo' : 'COMBO $combo'),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('偏差値', style: T.body(11, color: C.dim, height: 1.1)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RollingNumber(
+                key: devKey,
+                value: dev,
+                format: (v) => v.toStringAsFixed(1),
+                style: T.dopa(46, color: devColor(dev)).copyWith(shadows: [Shadow(color: devColor(dev).withValues(alpha: dev >= 56 ? .8 : .3), blurRadius: dev >= 63 ? 22 : 10)]),
+              ),
+            ]),
+          ]),
+          const Spacer(),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('全国順位', style: T.body(10, color: C.dim, height: 1.1)),
+            RollingNumber(value: rankOf(dev).toDouble(), format: fmtRank, style: T.dopa(20)),
+            Text('/ 100,000人', style: T.body(10, color: C.dim, height: 1.1)),
+          ]),
+        ]),
+        const SizedBox(height: 6),
+        for (var t = 0; t < targets.length; t++)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Row(children: [
+              SizedBox(
+                width: 92,
+                child: Text('${targets[t].name} (${targets[t].th.round()})', style: T.body(10.5, color: Colors.white70, height: 1.1), overflow: TextOverflow.ellipsis),
+              ),
+              Expanded(child: JudgeLamps(key: lampKeys[t], current: judges[t], spin: spin[t], height: 20)),
+            ]),
+          ),
+        if (Settings.timer) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: rem,
+              minHeight: 6,
+              backgroundColor: Colors.white10,
+              color: zone ? C.gold : (rem < .25 ? C.red : C.green),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  // ---- 問題（見やすさ重視） ----
+  Widget _questionCard() {
+    final q = item.q;
+    final tags = <Widget>[
+      _badge(item.deckName, const Color(0xFFE8ECF8), C.inkSub),
+      if (q.src.isExam) _badge(q.src.label, const Color(0xFFFFF1D6), const Color(0xFF9A5B00)),
+      for (final t in q.tags.take(2)) _badge(t, const Color(0xFFEFF6EE), const Color(0xFF2F6B3A)),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 6, runSpacing: 6, children: tags),
+        const SizedBox(height: 10),
+        Text(item.prompt, style: item.promptTerm != null ? T.body(14, color: C.inkSub, w: FontWeight.w600) : (serif ? T.serif(18) : T.body(17, w: FontWeight.w600))),
+        if (item.promptTerm != null) ...[
+          const SizedBox(height: 6),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(item.promptTerm!, textAlign: TextAlign.center, style: serif ? T.serif(30, w: FontWeight.w700, height: 1.4) : T.body(28, w: FontWeight.w800, height: 1.4)),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  Widget _badge(String t, Color bg, Color fg) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
+        child: Text(t, style: T.body(11, color: fg, w: FontWeight.w700, height: 1.5)),
+      );
+
+  Widget _choice(int i) {
+    final isCorrect = i == item.correct;
+    Color bg = Colors.white, border = const Color(0xFFDADFEA), numBg = const Color(0xFFEEF1F7), numFg = C.inkSub;
+    IconData? mark;
+    if (!answering) {
+      if (isCorrect) {
+        bg = const Color(0xFFE9F9EF);
+        border = C.ok;
+        numBg = C.ok;
+        numFg = Colors.white;
+        mark = Icons.check_circle;
+      } else if (picked == i) {
+        bg = const Color(0xFFFDECEC);
+        border = C.ng;
+        numBg = C.ng;
+        numFg = Colors.white;
+        mark = Icons.cancel;
+      }
+    }
+    final textStyle = serif ? T.serif(16, w: FontWeight.w600, height: 1.6) : T.body(16, w: FontWeight.w600, height: 1.55);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTapDown: (d) => _tapPos = d.globalPosition,
+          onTap: answering ? () => _answer(i, _tapPos) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: border, width: !answering && (isCorrect || picked == i) ? 2 : 1.2)),
+            child: Row(children: [
+              Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: numBg, shape: BoxShape.circle),
+                child: Text('${i + 1}', style: T.body(14, color: numFg, w: FontWeight.w800, height: 1)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(item.options[i], style: textStyle)),
+              if (mark != null) Icon(mark, color: border, size: 22),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _explanation() {
+    final ok = picked == item.correct;
+    return Column(key: expKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 4),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F5FA),
+          borderRadius: BorderRadius.circular(12),
+          border: Border(left: BorderSide(color: ok ? C.ok : C.ng, width: 4)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(ok ? '正解' : (picked == null ? '時間切れ ── 正解は「${item.options[item.correct]}」' : '不正解 ── 正解は「${item.options[item.correct]}」'),
+              style: T.body(15, color: ok ? C.ok : C.ng, w: FontWeight.w800, height: 1.5)),
+          const SizedBox(height: 6),
+          Text(item.exp.isEmpty ? '（解説なし）' : item.exp, style: T.body(15, color: C.ink, w: FontWeight.w400, height: 1.8)),
+          if (item.q.src.isExam) ...[
+            const SizedBox(height: 8),
+            Text('出典：${item.q.src.label}', style: T.body(12, color: C.inkSub)),
+          ],
+        ]),
+      ),
+      const SizedBox(height: 14),
+      FilledButton(
+        onPressed: _next,
+        style: FilledButton.styleFrom(backgroundColor: C.gold, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+        child: Text(idx + 1 >= widget.items.length ? '成績表を見る' : '次の問題へ', style: T.body(17, color: Colors.black, w: FontWeight.w800, height: 1.2)),
+      ),
+    ]);
+  }
+}

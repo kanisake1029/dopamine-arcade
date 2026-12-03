@@ -1,0 +1,647 @@
+{
+ "id": "kobuntango",
+ "name": "古文単語",
+ "short": "古単",
+ "color": "#c2185b",
+ "category": "国語",
+ "font": "serif",
+ "decks": [
+  {
+   "id": "kobuntango_0",
+   "name": "重要古文単語",
+   "questions": [
+    {
+     "type": "term",
+     "term": "あはれなり",
+     "meaning": "しみじみとした情趣がある",
+     "note": "",
+     "id": "kobuntango_0_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "をかし",
+     "meaning": "興味深い・滑稽だ",
+     "note": "",
+     "id": "kobuntango_0_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "あさまし",
+     "meaning": "驚きあきれる",
+     "note": "",
+     "id": "kobuntango_0_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "あやし",
+     "meaning": "不思議だ・身分が低い",
+     "note": "",
+     "id": "kobuntango_0_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ありがたし",
+     "meaning": "めったにない",
+     "note": "",
+     "id": "kobuntango_0_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "いとほし",
+     "meaning": "気の毒だ",
+     "note": "",
+     "id": "kobuntango_0_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "いみじ",
+     "meaning": "はなはだしい・すばらしい・ひどい",
+     "note": "",
+     "id": "kobuntango_0_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "うしろめたし",
+     "meaning": "気がかりだ・不安だ",
+     "note": "",
+     "id": "kobuntango_0_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "うつくし",
+     "meaning": "かわいらしい",
+     "note": "",
+     "id": "kobuntango_0_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "おどろく",
+     "meaning": "はっと気づく・目を覚ます",
+     "note": "",
+     "id": "kobuntango_0_9",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "おぼゆ",
+     "meaning": "(自然に)思われる・似る",
+     "note": "",
+     "id": "kobuntango_0_10",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "かしこし",
+     "meaning": "恐れ多い・優れている",
+     "note": "",
+     "id": "kobuntango_0_11",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "かなし",
+     "meaning": "いとしい・かわいい",
+     "note": "",
+     "id": "kobuntango_0_12",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ことわり",
+     "meaning": "道理",
+     "note": "",
+     "id": "kobuntango_0_13",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "さうざうし",
+     "meaning": "もの足りない",
+     "note": "",
+     "id": "kobuntango_0_14",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "すさまじ",
+     "meaning": "興ざめだ",
+     "note": "",
+     "id": "kobuntango_0_15",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "つれづれなり",
+     "meaning": "退屈だ・手持ちぶさただ",
+     "note": "",
+     "id": "kobuntango_0_16",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ながむ",
+     "meaning": "もの思いにふける",
+     "note": "",
+     "id": "kobuntango_0_17",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "なかなか",
+     "meaning": "かえって・中途半端に",
+     "note": "",
+     "id": "kobuntango_0_18",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "なつかし",
+     "meaning": "心ひかれる・親しみやすい",
+     "note": "",
+     "id": "kobuntango_0_19",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "にほふ",
+     "meaning": "美しく照り映える",
+     "note": "",
+     "id": "kobuntango_0_20",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ののしる",
+     "meaning": "大声で騒ぐ・評判になる",
+     "note": "",
+     "id": "kobuntango_0_21",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "はしたなし",
+     "meaning": "中途半端だ・不似合いだ",
+     "note": "",
+     "id": "kobuntango_0_22",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "めでたし",
+     "meaning": "すばらしい",
+     "note": "",
+     "id": "kobuntango_0_23",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "めづらし",
+     "meaning": "目新しい・すばらしい",
+     "note": "",
+     "id": "kobuntango_0_24",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "やがて",
+     "meaning": "そのまま・すぐに",
+     "note": "",
+     "id": "kobuntango_0_25",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "やさし",
+     "meaning": "恥ずかしい・優美だ",
+     "note": "",
+     "id": "kobuntango_0_26",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ゆかし",
+     "meaning": "見たい・聞きたい・知りたい",
+     "note": "",
+     "id": "kobuntango_0_27",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "よろし",
+     "meaning": "悪くない・まあよい",
+     "note": "",
+     "id": "kobuntango_0_28",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "あからさまなり",
+     "meaning": "ほんのちょっと",
+     "note": "",
+     "id": "kobuntango_0_29",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "あだなり",
+     "meaning": "はかない・誠実でない",
+     "note": "",
+     "id": "kobuntango_0_30",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "いたづらなり",
+     "meaning": "無駄だ・むなしい",
+     "note": "",
+     "id": "kobuntango_0_31",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "いぎたなし",
+     "meaning": "寝坊だ",
+     "note": "",
+     "id": "kobuntango_0_32",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "うたて",
+     "meaning": "いやに・ひどく",
+     "note": "",
+     "id": "kobuntango_0_33",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "おとなし",
+     "meaning": "大人びている・分別がある",
+     "note": "",
+     "id": "kobuntango_0_34",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "おほけなし",
+     "meaning": "身の程知らずだ",
+     "note": "",
+     "id": "kobuntango_0_35",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "かたはらいたし",
+     "meaning": "そばで見ていて苦々しい",
+     "note": "",
+     "id": "kobuntango_0_36",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "こころもとなし",
+     "meaning": "待ち遠しい・じれったい",
+     "note": "",
+     "id": "kobuntango_0_37",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "すずろなり",
+     "meaning": "なんとなく・むやみに",
+     "note": "",
+     "id": "kobuntango_0_38",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "せうそこ",
+     "meaning": "手紙・訪問",
+     "note": "",
+     "id": "kobuntango_0_39",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ちぎる",
+     "meaning": "約束する",
+     "note": "",
+     "id": "kobuntango_0_40",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "つとめて",
+     "meaning": "早朝・翌朝",
+     "note": "",
+     "id": "kobuntango_0_41",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "としごろ",
+     "meaning": "長年・数年来",
+     "note": "",
+     "id": "kobuntango_0_42",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ねんず",
+     "meaning": "祈る・我慢する",
+     "note": "",
+     "id": "kobuntango_0_43",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "はかばかし",
+     "meaning": "しっかりしている・てきぱきしている",
+     "note": "",
+     "id": "kobuntango_0_44",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "びんなし",
+     "meaning": "都合が悪い",
+     "note": "",
+     "id": "kobuntango_0_45",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "まうく",
+     "meaning": "準備する",
+     "note": "",
+     "id": "kobuntango_0_46",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "まめなり",
+     "meaning": "誠実だ・実用的だ",
+     "note": "",
+     "id": "kobuntango_0_47",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "むつかし",
+     "meaning": "うっとうしい・不快だ",
+     "note": "",
+     "id": "kobuntango_0_48",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "めざまし",
+     "meaning": "気にくわない・(意外に)すばらしい",
+     "note": "",
+     "id": "kobuntango_0_49",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ものす",
+     "meaning": "いる・行く・する（代動詞）",
+     "note": "",
+     "id": "kobuntango_0_50",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ゆゆし",
+     "meaning": "不吉だ・忌まわしい",
+     "note": "",
+     "id": "kobuntango_0_51",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "わびし",
+     "meaning": "心細い・みすぼらしい",
+     "note": "",
+     "id": "kobuntango_0_52",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "うし",
+     "meaning": "いやだ・憂鬱だ",
+     "note": "",
+     "id": "kobuntango_0_53",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "おろかなり",
+     "meaning": "いいかげんだ・おろそかだ",
+     "note": "",
+     "id": "kobuntango_0_54",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ここら",
+     "meaning": "たくさん",
+     "note": "",
+     "id": "kobuntango_0_55",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "さかし",
+     "meaning": "賢い・気が利く",
+     "note": "",
+     "id": "kobuntango_0_56",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "しるし",
+     "meaning": "霊験・効果",
+     "note": "",
+     "id": "kobuntango_0_57",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ついで",
+     "meaning": "順序・機会",
+     "note": "",
+     "id": "kobuntango_0_58",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "ほい",
+     "meaning": "かねてからの望み（本意）",
+     "note": "",
+     "id": "kobuntango_0_59",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "やうやう",
+     "meaning": "だんだん・しだいに",
+     "note": "",
+     "id": "kobuntango_0_60",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "わりなし",
+     "meaning": "道理に合わない・どうしようもない",
+     "note": "",
+     "id": "kobuntango_0_61",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "をこなり",
+     "meaning": "愚かだ・ばかげている",
+     "note": "",
+     "id": "kobuntango_0_62",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ],
+   "termMode": "forward"
+  }
+ ]
+}

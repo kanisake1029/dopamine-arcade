@@ -1,0 +1,447 @@
+{
+ "id": "eijukugo",
+ "name": "英熟語",
+ "short": "熟語",
+ "color": "#1aa3c9",
+ "category": "英語",
+ "font": "sans",
+ "decks": [
+  {
+   "id": "eijukugo_0",
+   "name": "共テ頻出 英熟語",
+   "questions": [
+    {
+     "type": "term",
+     "term": "account for",
+     "meaning": "説明する・(割合を)占める",
+     "note": "",
+     "id": "eijukugo_0_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "be absorbed in",
+     "meaning": "〜に没頭している",
+     "note": "",
+     "id": "eijukugo_0_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "carry out",
+     "meaning": "実行する",
+     "note": "",
+     "id": "eijukugo_0_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "come up with",
+     "meaning": "思いつく",
+     "note": "",
+     "id": "eijukugo_0_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "depend on",
+     "meaning": "〜に頼る・〜次第である",
+     "note": "",
+     "id": "eijukugo_0_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "get rid of",
+     "meaning": "取り除く",
+     "note": "",
+     "id": "eijukugo_0_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "give up",
+     "meaning": "諦める・やめる",
+     "note": "",
+     "id": "eijukugo_0_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "look forward to",
+     "meaning": "〜を楽しみに待つ",
+     "note": "",
+     "id": "eijukugo_0_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "look up to",
+     "meaning": "尊敬する",
+     "note": "",
+     "id": "eijukugo_0_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "look down on",
+     "meaning": "軽蔑する",
+     "note": "",
+     "id": "eijukugo_0_9",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "make up for",
+     "meaning": "埋め合わせる",
+     "note": "",
+     "id": "eijukugo_0_10",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "put off",
+     "meaning": "延期する",
+     "note": "",
+     "id": "eijukugo_0_11",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "put up with",
+     "meaning": "我慢する",
+     "note": "",
+     "id": "eijukugo_0_12",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "run out of",
+     "meaning": "〜を使い果たす",
+     "note": "",
+     "id": "eijukugo_0_13",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "take after",
+     "meaning": "(親など)に似ている",
+     "note": "",
+     "id": "eijukugo_0_14",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "take over",
+     "meaning": "引き継ぐ",
+     "note": "",
+     "id": "eijukugo_0_15",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "turn down",
+     "meaning": "断る・(音量を)下げる",
+     "note": "",
+     "id": "eijukugo_0_16",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "call off",
+     "meaning": "中止する",
+     "note": "",
+     "id": "eijukugo_0_17",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "bring about",
+     "meaning": "引き起こす",
+     "note": "",
+     "id": "eijukugo_0_18",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "figure out",
+     "meaning": "理解する・解決する",
+     "note": "",
+     "id": "eijukugo_0_19",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "keep up with",
+     "meaning": "遅れずについていく",
+     "note": "",
+     "id": "eijukugo_0_20",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "catch up with",
+     "meaning": "追いつく",
+     "note": "",
+     "id": "eijukugo_0_21",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "make sense",
+     "meaning": "意味をなす・理にかなう",
+     "note": "",
+     "id": "eijukugo_0_22",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "take part in",
+     "meaning": "〜に参加する",
+     "note": "",
+     "id": "eijukugo_0_23",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "in spite of",
+     "meaning": "〜にもかかわらず",
+     "note": "",
+     "id": "eijukugo_0_24",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "instead of",
+     "meaning": "〜の代わりに",
+     "note": "",
+     "id": "eijukugo_0_25",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "according to",
+     "meaning": "〜によれば",
+     "note": "",
+     "id": "eijukugo_0_26",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "as a result",
+     "meaning": "結果として",
+     "note": "",
+     "id": "eijukugo_0_27",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "in terms of",
+     "meaning": "〜の観点から",
+     "note": "",
+     "id": "eijukugo_0_28",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "on purpose",
+     "meaning": "わざと",
+     "note": "",
+     "id": "eijukugo_0_29",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "by no means",
+     "meaning": "決して〜ない",
+     "note": "",
+     "id": "eijukugo_0_30",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "at least",
+     "meaning": "少なくとも",
+     "note": "",
+     "id": "eijukugo_0_31",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "for the sake of",
+     "meaning": "〜のために",
+     "note": "",
+     "id": "eijukugo_0_32",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "in charge of",
+     "meaning": "〜を担当して",
+     "note": "",
+     "id": "eijukugo_0_33",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "be likely to",
+     "meaning": "〜しそうだ",
+     "note": "",
+     "id": "eijukugo_0_34",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "be supposed to",
+     "meaning": "〜することになっている",
+     "note": "",
+     "id": "eijukugo_0_35",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "deal with",
+     "meaning": "対処する・扱う",
+     "note": "",
+     "id": "eijukugo_0_36",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "hand in",
+     "meaning": "提出する",
+     "note": "",
+     "id": "eijukugo_0_37",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "set up",
+     "meaning": "設立する・準備する",
+     "note": "",
+     "id": "eijukugo_0_38",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "stand for",
+     "meaning": "表す・象徴する",
+     "note": "",
+     "id": "eijukugo_0_39",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "point out",
+     "meaning": "指摘する",
+     "note": "",
+     "id": "eijukugo_0_40",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "result in",
+     "meaning": "〜という結果になる",
+     "note": "",
+     "id": "eijukugo_0_41",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "term",
+     "term": "result from",
+     "meaning": "〜から生じる",
+     "note": "",
+     "id": "eijukugo_0_42",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ],
+   "termMode": "both"
+  }
+ ]
+}

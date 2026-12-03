@@ -1,0 +1,642 @@
+{
+ "id": "eibunpo",
+ "name": "英文法",
+ "short": "英文法",
+ "color": "#3d5cff",
+ "category": "英語",
+ "font": "sans",
+ "decks": [
+  {
+   "id": "eibunpo_0",
+   "name": "仮定法・関係詞",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "If I ( ) enough money, I would buy a new computer.",
+     "choices": [
+      "had",
+      "have",
+      "will have",
+      "had had"
+     ],
+     "answer": 0,
+     "exp": "現在の事実に反する仮定は仮定法過去〈If S 過去形, S would 原形〉。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "If she had left earlier, she ( ) the train.",
+     "choices": [
+      "would have caught",
+      "would catch",
+      "will catch",
+      "had caught"
+     ],
+     "answer": 0,
+     "exp": "過去の事実に反する仮定は仮定法過去完了〈If S had p.p., S would have p.p.〉。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "I wish I ( ) harder when I was a student.",
+     "choices": [
+      "had studied",
+      "studied",
+      "would study",
+      "have studied"
+     ],
+     "answer": 0,
+     "exp": "過去の事実に反する願望は〈I wish S had p.p.〉。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "It's high time you ( ) to bed.",
+     "choices": [
+      "went",
+      "go",
+      "will go",
+      "have gone"
+     ],
+     "answer": 0,
+     "exp": "〈It is (high) time S 過去形〉で「もう〜してよい頃だ」。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "I'd rather you ( ) smoke here.",
+     "choices": [
+      "didn't",
+      "don't",
+      "won't",
+      "not"
+     ],
+     "answer": 0,
+     "exp": "〈would rather S 過去形〉で「SにSしてほしい」。否定は didn't。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "It is necessary that he ( ) the meeting.",
+     "choices": [
+      "attend",
+      "attends",
+      "attended",
+      "will attend"
+     ],
+     "answer": 0,
+     "exp": "necessary / essential などに続く that節では動詞の原形（仮定法現在）か should＋原形。",
+     "tags": [
+      "仮定法"
+     ],
+     "id": "eibunpo_0_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "This is the town ( ) I was born.",
+     "choices": [
+      "where",
+      "which",
+      "what",
+      "whose"
+     ],
+     "answer": 0,
+     "exp": "後ろが完全な文（I was born）なので関係副詞 where。",
+     "tags": [
+      "関係詞"
+     ],
+     "id": "eibunpo_0_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "This is the town ( ) I visited last year.",
+     "choices": [
+      "which",
+      "where",
+      "what",
+      "when"
+     ],
+     "answer": 0,
+     "exp": "visited の目的語が欠けている不完全な文なので関係代名詞 which。",
+     "tags": [
+      "関係詞"
+     ],
+     "id": "eibunpo_0_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "( ) he said was true.",
+     "choices": [
+      "What",
+      "That",
+      "Which",
+      "Who"
+     ],
+     "answer": 0,
+     "exp": "先行詞を含む関係代名詞 what＝「〜すること・もの」。",
+     "tags": [
+      "関係詞"
+     ],
+     "id": "eibunpo_0_8",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eibunpo_1",
+   "name": "準動詞",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "I'm looking forward to ( ) you.",
+     "choices": [
+      "seeing",
+      "see",
+      "be seen",
+      "have seen"
+     ],
+     "answer": 0,
+     "exp": "look forward to の to は前置詞なので動名詞が続く。",
+     "tags": [
+      "動名詞"
+     ],
+     "id": "eibunpo_1_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "She is used to ( ) up early.",
+     "choices": [
+      "getting",
+      "get",
+      "got",
+      "be getting"
+     ],
+     "answer": 0,
+     "exp": "〈be used to doing〉で「〜することに慣れている」。to は前置詞。",
+     "tags": [
+      "動名詞"
+     ],
+     "id": "eibunpo_1_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "I remember ( ) him at the party last year.",
+     "choices": [
+      "seeing",
+      "to see",
+      "see",
+      "seen"
+     ],
+     "answer": 0,
+     "exp": "〈remember doing〉＝(過去に)〜したことを覚えている。〈remember to do〉は「忘れずに〜する」。",
+     "tags": [
+      "動名詞"
+     ],
+     "id": "eibunpo_1_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Don't forget ( ) this letter tomorrow.",
+     "choices": [
+      "to mail",
+      "mailing",
+      "mail",
+      "mailed"
+     ],
+     "answer": 0,
+     "exp": "〈forget to do〉＝(これから)〜するのを忘れる。未来のことなので不定詞。",
+     "tags": [
+      "不定詞"
+     ],
+     "id": "eibunpo_1_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "It is no use ( ) over spilt milk.",
+     "choices": [
+      "crying",
+      "to cry",
+      "cry",
+      "cried"
+     ],
+     "answer": 0,
+     "exp": "〈It is no use doing〉＝〜しても無駄だ。",
+     "tags": [
+      "動名詞"
+     ],
+     "id": "eibunpo_1_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "She had her bag ( ) on the train.",
+     "choices": [
+      "stolen",
+      "steal",
+      "stealing",
+      "to steal"
+     ],
+     "answer": 0,
+     "exp": "〈have O p.p.〉＝Oを〜される（被害）。バッグは「盗まれる」ので過去分詞。",
+     "tags": [
+      "分詞"
+     ],
+     "id": "eibunpo_1_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "I'll have him ( ) you at the station.",
+     "choices": [
+      "meet",
+      "to meet",
+      "met",
+      "meeting"
+     ],
+     "answer": 0,
+     "exp": "〈have O 原形〉＝Oに〜させる・してもらう。",
+     "tags": [
+      "使役"
+     ],
+     "id": "eibunpo_1_6",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "She spoke so quietly that I couldn't make myself ( ).",
+     "choices": [
+      "heard",
+      "hear",
+      "hearing",
+      "to hear"
+     ],
+     "answer": 0,
+     "exp": "〈make oneself heard〉＝自分の声を相手に届かせる。自分は「聞かれる」側。",
+     "tags": [
+      "分詞"
+     ],
+     "id": "eibunpo_1_7",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "The movie was so ( ) that I fell asleep.",
+     "choices": [
+      "boring",
+      "bored",
+      "bore",
+      "to bore"
+     ],
+     "answer": 0,
+     "exp": "映画が人を「退屈させる」ので現在分詞 boring。人が退屈するなら bored。",
+     "tags": [
+      "分詞"
+     ],
+     "id": "eibunpo_1_8",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "( ) from the hill, the city looks beautiful.",
+     "choices": [
+      "Seen",
+      "Seeing",
+      "See",
+      "To seeing"
+     ],
+     "answer": 0,
+     "exp": "主語 the city は「見られる」側なので過去分詞で始まる分詞構文。",
+     "tags": [
+      "分詞構文"
+     ],
+     "id": "eibunpo_1_9",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eibunpo_2",
+   "name": "構文・比較・倒置",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "( ) the weather was bad, we went hiking.",
+     "choices": [
+      "Although",
+      "Despite",
+      "Because",
+      "Unless"
+     ],
+     "answer": 0,
+     "exp": "後ろが節（S＋V）で「〜だけれども」なので接続詞 Although。Despite は前置詞で名詞が続く。",
+     "tags": [
+      "接続詞"
+     ],
+     "id": "eibunpo_2_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "He works hard ( ) he can support his family.",
+     "choices": [
+      "so that",
+      "in order to",
+      "because of",
+      "unless"
+     ],
+     "answer": 0,
+     "exp": "〈so that S can 〜〉＝Sが〜できるように。in order to の後は動詞の原形。",
+     "tags": [
+      "接続詞"
+     ],
+     "id": "eibunpo_2_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "No other mountain in Japan is ( ) than Mt. Fuji.",
+     "choices": [
+      "higher",
+      "high",
+      "highest",
+      "the highest"
+     ],
+     "answer": 0,
+     "exp": "〈No other 単数名詞 ... 比較級 than A〉で最上級の意味。",
+     "tags": [
+      "比較"
+     ],
+     "id": "eibunpo_2_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "This book is ( ) more interesting than that one.",
+     "choices": [
+      "much",
+      "very",
+      "many",
+      "so"
+     ],
+     "answer": 0,
+     "exp": "比較級を強めるのは much / far / even など。very は使えない。",
+     "tags": [
+      "比較"
+     ],
+     "id": "eibunpo_2_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Hardly ( ) home when it began to rain.",
+     "choices": [
+      "had I reached",
+      "I had reached",
+      "did I reach",
+      "I reached"
+     ],
+     "answer": 0,
+     "exp": "〈Hardly had S p.p. when 〜〉＝Sが〜するとすぐに。否定語が文頭なので倒置。",
+     "tags": [
+      "倒置"
+     ],
+     "id": "eibunpo_2_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Not until yesterday ( ) the truth.",
+     "choices": [
+      "did I know",
+      "I knew",
+      "I did know",
+      "knew I"
+     ],
+     "answer": 0,
+     "exp": "〈Not until 〜〉が文頭に出ると倒置（did S 原形）。「昨日になって初めて知った」。",
+     "tags": [
+      "倒置"
+     ],
+     "id": "eibunpo_2_5",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Not only ( ) he speak English, but he also speaks French.",
+     "choices": [
+      "does",
+      "he",
+      "do",
+      "is"
+     ],
+     "answer": 0,
+     "exp": "否定語 Not only が文頭に出ると疑問文の語順に倒置する。",
+     "tags": [
+      "倒置"
+     ],
+     "id": "eibunpo_2_6",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  },
+  {
+   "id": "eibunpo_3",
+   "name": "時制・助動詞・一致",
+   "questions": [
+    {
+     "type": "choice",
+     "q": "By the time you arrive, I ( ) the work.",
+     "choices": [
+      "will have finished",
+      "finish",
+      "have finished",
+      "will finish"
+     ],
+     "answer": 0,
+     "exp": "未来のある時点までの完了は未来完了〈will have p.p.〉。",
+     "tags": [
+      "時制"
+     ],
+     "id": "eibunpo_3_0",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "You ( ) have seen him yesterday; he was in London.",
+     "choices": [
+      "can't",
+      "must",
+      "should",
+      "needn't"
+     ],
+     "answer": 0,
+     "exp": "〈can't have p.p.〉＝〜したはずがない。",
+     "tags": [
+      "助動詞"
+     ],
+     "id": "eibunpo_3_1",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "You ( ) have told me earlier! It would have helped.",
+     "choices": [
+      "should",
+      "must",
+      "can't",
+      "may"
+     ],
+     "answer": 0,
+     "exp": "〈should have p.p.〉＝〜すべきだったのに（しなかった）。",
+     "tags": [
+      "助動詞"
+     ],
+     "id": "eibunpo_3_2",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "The number of students ( ) increasing.",
+     "choices": [
+      "is",
+      "are",
+      "have",
+      "be"
+     ],
+     "answer": 0,
+     "exp": "主語は the number（数）なので単数扱い。a number of 〜（多くの〜）なら複数扱い。",
+     "tags": [
+      "一致"
+     ],
+     "id": "eibunpo_3_3",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "Each of the students ( ) a computer.",
+     "choices": [
+      "has",
+      "have",
+      "are having",
+      "having"
+     ],
+     "answer": 0,
+     "exp": "each は単数扱い。",
+     "tags": [
+      "一致"
+     ],
+     "id": "eibunpo_3_4",
+     "src": {
+      "kind": "original"
+     }
+    },
+    {
+     "type": "choice",
+     "q": "He is the last person ( ) tell a lie.",
+     "choices": [
+      "to",
+      "who",
+      "that",
+      "for"
+     ],
+     "answer": 0,
+     "exp": "〈the last 名詞 to do〉＝最も〜しそうにない…。",
+     "tags": [
+      "不定詞"
+     ],
+     "id": "eibunpo_3_5",
+     "src": {
+      "kind": "original"
+     }
+    }
+   ]
+  }
+ ]
+}
