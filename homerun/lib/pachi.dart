@@ -177,7 +177,7 @@ class PachiText extends StatelessWidget {
       {super.key,
       required this.size,
       this.pal = Pal.gold,
-      this.brush = true,
+      this.brush = false,
       this.t = 0,
       this.depth = .2,
       this.sparkle = false,
@@ -282,7 +282,7 @@ class PachiTextAnim extends StatefulWidget {
   final Pal pal;
   final bool brush, sparkle;
   final double depth;
-  const PachiTextAnim(this.text, {super.key, required this.size, this.pal = Pal.gold, this.brush = true, this.sparkle = true, this.depth = .2});
+  const PachiTextAnim(this.text, {super.key, required this.size, this.pal = Pal.gold, this.brush = false, this.sparkle = true, this.depth = .2});
   @override
   State<PachiTextAnim> createState() => _PachiTextAnimState();
 }

@@ -195,7 +195,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                     child: rush && msg.isEmpty
                         ? PachiText('猛打ラッシュ 残り${g.rushLeft}打席 ${g.rushRuns}点', size: 20, pal: Pal.rainbow, brush: false, t: _anim.value * 2, depth: .08)
                         : reach == 2 || g.waitPush
-                            ? PachiText(msg, size: 21, pal: Pal.rainbow, brush: true, t: _anim.value * 2, sparkle: true, depth: .08)
+                            ? PachiText(msg, size: 21, pal: Pal.rainbow, t: _anim.value * 2, sparkle: true, depth: .08)
                             : msg.isEmpty
                                 ? const SizedBox()
                                 : PachiText(msg, size: 19, pal: reach == 1 ? Pal.red : Pal.gold, t: _anim.value * 2, depth: .08, brush: false),
@@ -231,7 +231,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
             boxShadow: on ? [BoxShadow(color: (push ? Colors.white : C.gold).withValues(alpha: .4 + .5 * pulse), blurRadius: 10 + 18 * pulse)] : null,
           ),
           child: push
-              ? FittedBox(child: PachiText('PUSH!!', size: 40, pal: Pal.red, brush: true, t: _anim.value * 2, sparkle: true, depth: .1))
+              ? FittedBox(child: PachiText('PUSH!!', size: 40, pal: Pal.red, t: _anim.value * 2, sparkle: true, depth: .1))
               : Text(lever ? 'START' : '変動中…', style: T.dopa(lever ? 30 : 20, color: lever ? Colors.black : Colors.white38)),
         ),
       ),

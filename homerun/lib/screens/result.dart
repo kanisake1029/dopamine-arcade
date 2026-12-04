@@ -44,7 +44,7 @@ class _ResultScreenState extends State<ResultScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(12, 24, 12, 32), children: [
-          Center(child: FittedBox(child: PachiTextAnim(title, size: 54, pal: rb ? Pal.rainbow : widget.kind == 'win' ? Pal.gold : Pal.silver, brush: rb || widget.kind == 'win', sparkle: widget.kind != 'lose'))),
+          Center(child: FittedBox(child: PachiTextAnim(title, size: 54, pal: rb ? Pal.rainbow : widget.kind == 'win' ? Pal.gold : Pal.silver, sparkle: widget.kind != 'lose'))),
           const SizedBox(height: 16),
           Scoreboard(g: g),
           const SizedBox(height: 14),

@@ -28,7 +28,7 @@ class _TitleScreenState extends State<TitleScreen> {
           const Center(child: PachiTextAnim('ホームラン', size: 50, pal: Pal.gold, brush: false, sparkle: true)),
           Transform.translate(
             offset: const Offset(0, -10),
-            child: const Center(child: PachiTextAnim('劇場', size: 84, pal: Pal.red, brush: true, depth: .14)),
+            child: const Center(child: PachiTextAnim('劇場', size: 84, pal: Pal.red, depth: .14)),
           ),
           const SizedBox(height: 10),
           Center(
