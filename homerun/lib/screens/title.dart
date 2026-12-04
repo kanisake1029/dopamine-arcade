@@ -25,7 +25,7 @@ class _TitleScreenState extends State<TitleScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 28, 20, 32), children: [
-          const Center(child: PachiTextAnim('ホームラン', size: 50, pal: Pal.gold, sparkle: true)),
+          const Center(child: PachiTextAnim('ホームラン', size: 50, pal: Pal.gold, brush: false, sparkle: true)),
           Transform.translate(
             offset: const Offset(0, -10),
             child: const Center(child: PachiTextAnim('劇場', size: 84, pal: Pal.red, brush: true, depth: .14)),

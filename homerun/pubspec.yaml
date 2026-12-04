@@ -68,6 +68,10 @@ flutter:
     - family: Kouzan
       fonts:
         - asset: assets/fonts/KouzanMouhitu.ttf
+    - family: NotoJPBlack
+      fonts:
+        - asset: assets/fonts/NotoSansJP-Black.otf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -45,7 +45,7 @@ Pal palFor(Color c) {
 /// 筆文字＝衡山毛筆フォント（青柳衡山 揮毫・商用利用可）、ゴシック＝Dela Gothic One
 TextStyle pachiFont(double size, {bool brush = true, double height = 1.15}) => brush
     ? TextStyle(fontFamily: 'Kouzan', fontSize: size, height: height, fontFamilyFallback: [GoogleFonts.pottaOne().fontFamily!])
-    : GoogleFonts.delaGothicOne(fontSize: size, height: height);
+    : TextStyle(fontFamily: 'NotoJPBlack', fontSize: size, height: height, fontWeight: FontWeight.w900, letterSpacing: -size * .04);
 
 ui.FragmentProgram? _program;
 
@@ -54,6 +54,7 @@ Future<void> initPachi() async {
   try {
     // 毛筆フォントを先に読み込む（未読込のまま描くと代替フォントでキャッシュされるため）
     await (FontLoader('Kouzan')..addFont(rootBundle.load('assets/fonts/KouzanMouhitu.ttf'))).load();
+    await (FontLoader('NotoJPBlack')..addFont(rootBundle.load('assets/fonts/NotoSansJP-Black.otf'))).load();
   } catch (e) {
     debugPrint('Kouzan font load failed: $e');
   }
@@ -99,7 +100,7 @@ _Built _build(String text, double size, bool brush, double height, double depthK
   final plain = tp(base.copyWith(color: Colors.white));
   final depth = size * depthK;
   final pad = size * .34;
-  final slant = brush ? .16 : 0.0; // 筆文字は右に傾けて勢いを出す
+  final slant = brush ? .16 : .12; // 右に傾けて勢いを出す（筆は強め）
   final w = plain.width + pad * 2 + depth * .5 + plain.height * slant, h = plain.height + pad * 2 + depth;
   final at = Offset(pad, pad);
   final iw = (w * k).ceil(), ih = (h * k).ceil();
@@ -192,7 +193,7 @@ class PachiText extends StatelessWidget {
     final b = _build(text, size, brush, height, depth, dpr);
     return CustomPaint(
       size: b.size,
-      painter: _PachiPainter(b, _pals[pal]!, t, sparkle && !light, shine, light, size, brush ? rough * .45 : rough * .4, depth, text.hashCode),
+      painter: _PachiPainter(b, _pals[pal]!, t, sparkle && !light, shine, light, size, brush ? rough * .45 : 0.0, depth, text.hashCode),
     );
   }
 }

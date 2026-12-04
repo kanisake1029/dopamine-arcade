@@ -175,7 +175,7 @@ class FxController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void pop(String text, {String? sub, Color color = Colors.white, double size = 52, bool rainbow = false, double dur = 1.4, Pal? pal, bool brush = true}) {
+  void pop(String text, {String? sub, Color color = Colors.white, double size = 52, bool rainbow = false, double dur = 1.4, Pal? pal, bool brush = false}) {
     _texts.add(_Txt(text, sub, color, size, rainbow, 0, null, Colors.transparent, now, dur, pal: pal, brush: brush));
     notifyListeners();
   }
@@ -185,7 +185,7 @@ class FxController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4, Pal? pal, bool brush = true}) {
+  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4, Pal? pal, bool brush = false}) {
     _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur, pal: pal, brush: brush));
     notifyListeners();
   }

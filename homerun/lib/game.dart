@@ -663,7 +663,7 @@ class Game extends ChangeNotifier {
       final d = lr[0];
       Sfx.play(d <= 3 || d == 7 ? 'kyuin' : 'coin');
       fx.flash(d == 7 ? Colors.white : digitColor(d), dur: .3, peak: d == 7 ? .9 : .45);
-      fx.pop('$d$d$d', color: digitColor(d), size: 56, dur: 1.0);
+      fx.pop('$d$d$d', color: digitColor(d), size: 56, dur: 1.0, brush: true);
       Hap.great();
       if (lot.rushIn) {
         await wait(900);

@@ -193,7 +193,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                 child: Center(
                   child: FittedBox(
                     child: rush && msg.isEmpty
-                        ? PachiText('猛打ラッシュ 残り${g.rushLeft}打席 ${g.rushRuns}点', size: 20, pal: Pal.rainbow, t: _anim.value * 2, depth: .08)
+                        ? PachiText('猛打ラッシュ 残り${g.rushLeft}打席 ${g.rushRuns}点', size: 20, pal: Pal.rainbow, brush: false, t: _anim.value * 2, depth: .08)
                         : reach == 2 || g.waitPush
                             ? PachiText(msg, size: 21, pal: Pal.rainbow, brush: true, t: _anim.value * 2, sparkle: true, depth: .08)
                             : msg.isEmpty
