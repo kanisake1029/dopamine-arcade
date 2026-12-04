@@ -145,7 +145,7 @@ class _Txt {
   final Pal pal;
   final PFont font;
   _Txt(this.text, this.kind, this.start, this.dur,
-      {this.sub, this.size = 52, this.pos, this.band = Colors.transparent, this.bandFx = Band.plain, this.cut = Cut.band, this.jitter = 0, this.pal = Pal.silver, this.font = PFont.gothic});
+      {this.sub, this.size = 52, this.pos, this.band = Colors.transparent, this.bandFx = Band.plain, this.cut = Cut.band, this.jitter = 0, this.pal = Pal.silver, this.font = PFont.brush});
 }
 
 class FxController extends ChangeNotifier {
@@ -272,19 +272,20 @@ class FxController extends ChangeNotifier {
 
   List<Color>? get auraColors => _aura;
 
-  void pop(String text, {String? sub, Pal pal = Pal.silver, PFont font = PFont.gothic, double size = 52, double dur = 1.4, double jitter = 0}) {
+  void pop(String text, {String? sub, Pal pal = Pal.silver, PFont font = PFont.brush, double size = 52, double dur = 1.4, double jitter = 0}) {
     _texts.add(_Txt(text, 0, now, dur, sub: sub, pal: pal, font: font, size: size, jitter: jitter));
     notifyListeners();
   }
 
-  void float(String text, Offset at, {Pal pal = Pal.gold, double size = 24, PFont font = PFont.gothic}) {
-    _texts.add(_Txt(text, 1, now, 1.0, pos: at, pal: pal, size: size, font: font));
+  /// 浮き上がる文字（偏差値上昇など）。フォントは Noto Sans JP Black 固定。
+  void float(String text, Offset at, {Pal pal = Pal.gold, double size = 24}) {
+    _texts.add(_Txt(text, 1, now, 1.0, pos: at, pal: pal, size: size, font: PFont.noto));
     notifyListeners();
   }
 
   void cutin(String text,
-      {Color band = const Color(0xFFE60033), Band bandFx = Band.plain, Cut cut = Cut.band, double dur = 1.4, Pal? pal, PFont font = PFont.action, double jitter = 0}) {
-    _texts.add(_Txt(text, 2, now, dur, band: band, bandFx: bandFx, cut: cut, pal: pal ?? _palForBand(band, bandFx), font: font, jitter: jitter));
+      {Color band = const Color(0xFFE60033), Band bandFx = Band.plain, Cut cut = Cut.band, double dur = 1.4, Pal? pal, double jitter = 0}) {
+    _texts.add(_Txt(text, 2, now, dur, band: band, bandFx: bandFx, cut: cut, pal: pal ?? _palForBand(band, bandFx), font: PFont.noto, jitter: jitter));
     notifyListeners();
   }
 
@@ -665,7 +666,7 @@ class _Ticker extends StatelessWidget {
               for (var i = 0; i < 12; i++)
                 SizedBox(
                   width: 220,
-                  child: Center(child: Text('$word!!', style: pachiFont(20, font: PFont.action, height: 1).copyWith(color: const Color(0xFFB00020), letterSpacing: 2))),
+                  child: Center(child: Text('$word!!', style: pachiFont(20, font: PFont.noto, height: 1).copyWith(color: const Color(0xFFB00020), letterSpacing: 2))),
                 ),
             ]),
           ),

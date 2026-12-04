@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../chance_meter.dart';
 import '../fx.dart';
 import '../growth.dart';
 import '../models.dart';
@@ -32,8 +33,9 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
   double dev = 50;
   int combo = 0, maxCombo = 0, correct = 0, fast = 0;
   bool zone = false;
-  late List<int> judges = targets.map((t) => judgeOf(50, t.th)).toList();
-  final List<int?> spin = List.filled(targets.length, null);
+  late final int chanceStart = Growth.i.chance; // この回の開始時の期待度
+  double orbChanging = 0;
+  final orbKey = GlobalKey();
   final wrongs = <Wrong>[];
   final _rng = Random();
 
@@ -46,7 +48,6 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
   Timer? autoNext, beat;
   final scroll = ScrollController();
   final expKey = GlobalKey();
-  final List<GlobalKey> lampKeys = List.generate(targets.length, (_) => GlobalKey());
   final devKey = GlobalKey();
 
   QuizItem get item => widget.items[idx];
@@ -125,7 +126,6 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       picked = i;
     });
     Repo.i.record(item.q.id, ok);
-    Growth.i.onAnswer(widget.subject.category, ok);
     final pos = at ?? Offset(screen.width / 2, screen.height * .6);
 
     double delta;
@@ -153,7 +153,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
           speed: 360 + combo * 30.0,
           shape: combo >= 5 ? 2 : 0);
       fx.float('偏差値 +${delta.toStringAsFixed(1)}', pos.translate(0, -30), pal: zone ? Pal.gold : Pal.green, size: 22 + (combo > 8 ? 8 : combo) * 1.5);
-      if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('即答!!', pos.translate(0, -74), pal: Pal.blue, size: 20, font: PFont.action));
+      if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('即答!!', pos.translate(0, -74), pal: Pal.blue, size: 20));
       if (premium) {
         Timer(const Duration(milliseconds: 120), () {
           fx.stamp('神', sub: 'PREMIUM 上昇量×2', pal: Pal.rainbow, font: PFont.boku, size: 130, dur: 1.8);
@@ -198,6 +198,12 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       wrongs.add(Wrong(item, i == null ? null : item.options[i]));
     }
 
+    // ---- 次の模試の期待度（育成モード） ----
+    final g = Growth.i;
+    final lvBefore = g.chanceLevel, ptsBefore = g.chance;
+    g.onAnswer(widget.subject.category, ok, combo: combo);
+    final gotPts = g.chance - ptsBefore;
+
     // ---- 偏差値・順位のロール ----
     final from = dev;
     final to = (dev + delta).clamp(25.0, 85.0);
@@ -214,10 +220,11 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     if (from < 60 && to >= 60) _milestone('偏差値60突破!!', false);
     if (from < 70 && to >= 70) _milestone('偏差値70突破!!!', true);
 
-    // ---- 判定ランプ ----
-    for (var t = 0; t < targets.length; t++) {
-      final nj = judgeOf(to, targets[t].th);
-      if (nj != judges[t]) await _roulette(t, judges[t], nj);
+    // ---- 期待度アップ（保留変化） ----
+    if (gotPts > 0) {
+      final c = _center(orbKey);
+      fx.float('期待度 +$gotPts', c.translate(40, -10), pal: gotPts >= 3 ? Pal.gold : (gotPts == 2 ? Pal.red : Pal.blue), size: 18);
+      if (g.chanceLevel > lvBefore) await _chanceUp(g.chanceLevel);
       if (!mounted) return;
     }
 
@@ -273,45 +280,47 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     fx.confettiRain(screen, count: big ? 160 : 80, colors: big ? FxController.gold : FxController.green);
   }
 
-  Future<void> _roulette(int t, int from, int to) async {
-    final up = to > from;
-    final steps = up ? 14 + to * 2 : 6;
-    if (up && to == 4) {
-      // A判定に上がるときはテンパイ音でタメる
-      Sfx.play('tenpai');
-      Hap.rumble(700);
-      fx.pulse(const Color(0xFFFFD700), dur: .7);
-    }
-    for (var s = 0; s < steps; s++) {
-      setState(() => spin[t] = up ? s % 5 : (from - (s % 2) + 5) % 5);
-      Sfx.roulette(s);
-      await Future.delayed(Duration(milliseconds: up ? 30 + s * (to == 4 ? 7 : 4) : 50));
+  /// 期待度レベルが上がった：保留玉が震えて → パキーンと色が変わる
+  Future<void> _chanceUp(int lv) async {
+    Sfx.play('yokoku', vol: .8);
+    Hap.rumble(300);
+    for (var i = 0; i <= 8; i++) {
       if (!mounted) return;
+      setState(() => orbChanging = i / 8);
+      await Future.delayed(const Duration(milliseconds: 40));
     }
-    setState(() {
-      spin[t] = null;
-      judges[t] = to;
-    });
-    final c = _center(lampKeys[t]);
-    if (!up) return;
-    if (to == 4) {
-      fx.stamp('A判定', sub: targets[t].name, pal: Pal.rainbow, font: PFont.brush, size: 100, dur: 1.8);
-      Sfx.play('fanfare3');
-      Sfx.play('kakuhen');
-      Hap.jackpot();
-      fx.strobe(times: 10, intervalMs: 60);
+    if (!mounted) return;
+    setState(() => orbChanging = 0);
+    final c = _center(orbKey);
+    const glow = [Colors.white, Color(0xFF2E8BFF), Color(0xFF18D860), Color(0xFFFF1A3A), Color(0xFFFFC400)];
+    fx.burst(c, count: 24 + lv * 6, colors: lv >= 6 ? FxController.rainbow : (lv == 5 ? FxController.zebra : [glow[lv], Colors.white]), speed: 280, shape: 1, size: 3, gravity: 120);
+    fx.punch(amount: .015 + lv * .006);
+    if (lv >= 6) {
+      fx.stamp('確変確定', sub: '次の模試で確変!!', pal: Pal.rainbow, font: PFont.boku, size: 84, dur: 1.8);
+      Sfx.play('premium');
+      Sfx.play('gakon');
+      Hap.premium();
       fx.sweep();
-      fx.fireworks(screen, n: 6);
-      await Future.delayed(const Duration(milliseconds: 1500));
+      fx.strobe(times: 10, intervalMs: 55);
+      await Future.delayed(const Duration(milliseconds: 1600));
+    } else if (lv == 5) {
+      fx.cutin('期待度ゼブラ!!', bandFx: Band.zebra, cut: Cut.slash, dur: 1.3, jitter: .01);
+      Sfx.play('pakiin');
+      Sfx.play('gakon');
+      Hap.stamp();
+      await Future.delayed(const Duration(milliseconds: 1100));
+    } else if (lv == 4) {
+      fx.cutin('期待度 激アツ!!!', bandFx: Band.gold, cut: Cut.double, dur: 1.3);
+      Sfx.play('pakiin');
+      Sfx.play('kyuin');
+      Hap.kyuin();
+      fx.goldStrobe(times: 4);
+      await Future.delayed(const Duration(milliseconds: 1000));
     } else {
-      Sfx.play(to >= 3 ? 'pakiin' : 'coin');
-      to >= 3 ? Hap.pakiin() : Hap.good();
-      fx.burst(c, count: 30, colors: to >= 3 ? FxController.red : (to == 2 ? FxController.green : FxController.blue), speed: 300, shape: 1, size: 3.5, gravity: 200);
-      fx.float('${judgeLetters[to]}判定にUP!', c.translate(0, -14), pal: judgePals[to], size: 20);
-      if (to == 3) {
-        fx.flash(C.red, dur: .2, peak: .25);
-        fx.punch(amount: .03);
-      }
+      Sfx.play('pakiin', vol: .8);
+      Hap.pakiin();
+      fx.float('期待度UP!! ${chanceNames[lv]}', c.translate(0, -40), pal: levelPals[lv], size: 22);
+      if (lv == 3) fx.flash(C.red, dur: .2, peak: .25);
     }
   }
 
@@ -323,7 +332,7 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       beat?.cancel();
       _endZoneFx();
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs),
+        builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs, chanceFrom: chanceStart),
       ));
       return;
     }
@@ -455,16 +464,13 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
           ]),
         ]),
         const SizedBox(height: 6),
-        for (var t = 0; t < targets.length; t++)
+        // 小テストごとの判定の代わりに「次の模試の期待度」
+        if (Growth.i.started && !Growth.i.finished)
+          ChanceMeter(points: Growth.i.chance, changing: orbChanging, orbKey: orbKey)
+        else
           Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Row(children: [
-              SizedBox(
-                width: 92,
-                child: Text('${targets[t].name} (${targets[t].th.round()})', style: T.body(10.5, color: Colors.white70, height: 1.1), overflow: TextOverflow.ellipsis),
-              ),
-              Expanded(child: JudgeLamps(key: lampKeys[t], current: judges[t], spin: spin[t], height: 20)),
-            ]),
+            padding: const EdgeInsets.only(top: 2),
+            child: Text('36か月育成モードを始めると、正解するほど次の模試で確変・いい保留が出やすくなります', style: T.body(10.5, color: C.dim, height: 1.4)),
           ),
         if (Settings.timer) ...[
           const SizedBox(height: 8),

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../chance_meter.dart';
 import '../fx.dart';
+import '../growth.dart';
 import '../models.dart';
 import '../repo.dart';
 import '../theme.dart';
@@ -14,7 +16,9 @@ class ResultScreen extends StatefulWidget {
   final double dev;
   final int correct, total, maxCombo, fast;
   final List<Wrong> wrongs;
-  const ResultScreen({super.key, required this.subject, required this.dev, required this.correct, required this.total, required this.maxCombo, required this.fast, required this.wrongs});
+  final int chanceFrom; // この回を始めたときの期待度ポイント
+  const ResultScreen(
+      {super.key, required this.subject, required this.dev, required this.correct, required this.total, required this.maxCombo, required this.fast, required this.wrongs, this.chanceFrom = 0});
   @override
   State<ResultScreen> createState() => _ResultScreenState();
 }
@@ -22,10 +26,11 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   double shownDev = 30;
   double shownRank = nPeople.toDouble();
-  final List<int?> shownJudge = List.filled(targets.length, null);
-  final List<int?> spin = List.filled(targets.length, null);
+  late int shownChance = widget.chanceFrom;
+  double orbChanging = 0;
   bool newBest = false, done = false;
-  final keys = List.generate(targets.length, (_) => GlobalKey());
+  final orbKey = GlobalKey();
+  bool get growthOn => Growth.i.started && !Growth.i.finished;
 
   @override
   void initState() {
@@ -49,48 +54,48 @@ class _ResultScreenState extends State<ResultScreen> {
     Hap.good();
     setState(() => shownRank = rankOf(widget.dev).toDouble());
     await _wait(900);
-    for (var t = 0; t < targets.length; t++) {
-      final j = judgeOf(widget.dev, targets[t].th);
+    // ---- 次の模試の期待度：この回でたまった分をカウントアップ ----
+    if (growthOn && Growth.i.chance > widget.chanceFrom) {
+      final to = Growth.i.chance;
+      final lvFrom = chanceLevelOf(widget.chanceFrom);
       Sfx.play('drumroll');
-      for (var s = 0; s < 16; s++) {
+      for (var v = widget.chanceFrom + 1; v <= to; v++) {
         if (!mounted) return;
-        setState(() => spin[t] = s % 5);
-        Sfx.roulette(s);
-        await _wait(35 + s * 5);
+        final before = chanceLevelOf(shownChance);
+        setState(() => shownChance = v);
+        Sfx.tick();
+        if (chanceLevelOf(v) > before) {
+          // 段が上がった瞬間：保留変化
+          final lv = chanceLevelOf(v);
+          for (var i = 0; i <= 6; i++) {
+            if (!mounted) return;
+            setState(() => orbChanging = i / 6);
+            await _wait(35);
+          }
+          setState(() => orbChanging = 0);
+          final c = _orbCenter(size);
+          Sfx.play(lv >= 4 ? 'kyuin' : 'pakiin');
+          lv >= 4 ? Hap.kyuin() : Hap.pakiin();
+          fx.burst(c, count: 30 + lv * 6, colors: lv >= 6 ? FxController.rainbow : (lv == 5 ? FxController.zebra : FxController.gold), speed: 300, shape: 1, size: 3, gravity: 150);
+          fx.float(chanceNames[lv], c.translate(0, -30), pal: levelPals[lv], size: 24);
+          fx.punch(amount: .02 + lv * .006);
+          await _wait(lv >= 4 ? 700 : 400);
+        }
+        await _wait(70);
       }
       if (!mounted) return;
-      setState(() {
-        spin[t] = null;
-        shownJudge[t] = j;
-      });
-      final b = keys[t].currentContext?.findRenderObject() as RenderBox?;
-      final c = b == null ? Offset(size.width / 2, size.height / 2) : b.localToGlobal(b.size.center(Offset.zero));
-      if (j == 4) {
-        Sfx.play('fanfare3');
-        Sfx.play('pakiin');
-        Hap.jackpot();
-        fx.strobe(times: 6, intervalMs: 60);
-        fx.punch(amount: .06);
-        fx.burst(c, count: 80, colors: FxController.rainbow, speed: 500, shape: 2);
-        fx.float('A判定!!', c.translate(0, -20), pal: Pal.rainbow, size: 26, font: PFont.brush);
-      } else if (j >= 2) {
-        Sfx.play(j == 3 ? 'uwanose' : 'coin');
-        Hap.great();
-        fx.burst(c, count: 30, colors: j == 3 ? FxController.red : FxController.green, speed: 300, shape: 1, size: 3.5, gravity: 200);
-      } else {
-        Sfx.play('down');
-        Hap.tap();
+      final lv = chanceLevelOf(to);
+      if (lv >= 6 && lvFrom < 6) {
+        fx.stamp('確変確定', sub: '次の模試で確変!!', pal: Pal.rainbow, font: PFont.boku, size: 84, dur: 2.0);
+        Sfx.play('premium');
+        Hap.premium();
+        fx.sweep();
+        fx.confettiRain(size, count: 160);
+        await _wait(2000);
+      } else if (lv >= 4 && lvFrom < 4) {
+        fx.cutin('次の模試 ${chanceNames[lv]}', bandFx: lv >= 5 ? Band.zebra : Band.gold, cut: Cut.double, dur: 1.5);
+        await _wait(1400);
       }
-      await _wait(j == 4 ? 900 : 450);
-    }
-    if (judgeOf(widget.dev, targets.last.th) == 4) {
-      fx.confettiRain(size, count: 220);
-      fx.fireworks(size, n: 8);
-      fx.stamp('全A', sub: '全志望校 A判定!!', pal: Pal.rainbow, font: PFont.brush, dur: 2.4);
-      fx.sweep();
-      Sfx.play('premium');
-      Hap.premium();
-      await _wait(2400);
     }
     if (newBest) {
       Sfx.play('levelup');
@@ -106,7 +111,7 @@ class _ResultScreenState extends State<ResultScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-          const Center(child: PachiTextAnim('模試 成績表', size: 28, pal: Pal.silver, sparkle: false, depth: .08)),
+          const Center(child: PachiTextAnim('成績表', size: 28, pal: Pal.silver, sparkle: false, depth: .08)),
           const SizedBox(height: 12),
           // ---- 成績表（紙っぽく見やすく） ----
           Container(
@@ -137,20 +142,11 @@ class _ResultScreenState extends State<ResultScreen> {
                 _cell('即答', '${widget.fast}'),
               ]),
               const SizedBox(height: 8),
-              for (var t = 0; t < targets.length; t++)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFD5D5D5)))),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(targets[t].name, style: T.body(15, w: FontWeight.w800, height: 1.3)),
-                        Text('ボーダー偏差値 ${targets[t].th.round()}', style: T.body(11, color: C.inkSub, height: 1.3)),
-                      ]),
-                    ),
-                    _judgeBox(t),
-                  ]),
-                ),
+              Container(
+                padding: const EdgeInsets.only(top: 10),
+                decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFD5D5D5)))),
+                child: growthOn ? _chanceBlock() : Text('36か月育成モードを始めると、正解するほど次の模試で確変・いい保留が出やすくなります', style: T.body(12, color: C.inkSub, height: 1.6)),
+              ),
             ]),
           ),
           const SizedBox(height: 16),
@@ -186,23 +182,23 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       );
 
-  Widget _judgeBox(int t) {
-    final j = spin[t] ?? shownJudge[t];
-    final isA = shownJudge[t] == 4 && spin[t] == null;
-    return Container(
-      key: keys[t],
-      width: 64,
-      height: 48,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: j == null ? const Color(0xFFBBBBBB) : (isA ? null : (spin[t] != null ? Colors.black87 : judgeColors[j])),
-        gradient: isA ? const LinearGradient(colors: C.rainbow) : null,
+  Offset _orbCenter(Size screen) {
+    final b = orbKey.currentContext?.findRenderObject() as RenderBox?;
+    return b == null ? Offset(screen.width / 2, screen.height / 2) : b.localToGlobal(b.size.center(Offset.zero));
+  }
+
+  Widget _chanceBlock() {
+    final g = Growth.i;
+    final got = g.chance - widget.chanceFrom;
+    final next = g.nextExamMonth;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ChanceMeter(points: shownChance, changing: orbChanging, orbKey: orbKey, dark: false),
+      const SizedBox(height: 6),
+      Text(
+        '${got > 0 ? 'この回で期待度 +$got。' : ''}${next == null ? '' : '次の模試は${monthLabel(next)}。'}ためるほど保留の色が良くなり、確変（虹で確定）・超確変が出やすくなります。',
+        style: T.body(12, color: C.inkSub, height: 1.6),
       ),
-      child: FittedBox(
-        child: PachiText(j == null ? '?' : judgeLetters[j], size: 36, pal: j == null || spin[t] != null ? Pal.silver : judgePals[j], depth: .08, height: 1, shine: false),
-      ),
-    );
+    ]);
   }
 
   Widget _review(Wrong w) {

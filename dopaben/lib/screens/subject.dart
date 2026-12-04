@@ -89,7 +89,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
           ]),
         ),
         const SizedBox(height: 16),
-        _modeBtn('模試 20問', '偏差値と判定ランプが動く本番モード', Icons.local_fire_department, C.gold, () => _start('mock'), primary: true),
+        _modeBtn('模試 20問', '偏差値が動く本番モード。正解で期待度アップ', Icons.local_fire_department, C.gold, () => _start('mock'), primary: true),
         _modeBtn('サクッと10問', 'スキマ時間に', Icons.bolt, C.blue, () => _start('quick')),
         _modeBtn('苦手復習（$weak問）', '間違えた問題だけ', Icons.replay, C.red, weak == 0 ? null : () => _start('weak')),
         _modeBtn('未出題（$fresh問）', 'まだ解いていない問題', Icons.fiber_new, C.green, fresh == 0 ? null : () => _start('new')),

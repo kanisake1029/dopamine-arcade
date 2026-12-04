@@ -64,6 +64,12 @@ flutter:
   assets:
     - assets/data/
     - assets/sfx/
+  fonts:
+    # 偏差値上昇・カットイン用（ホームラン劇場と同じ Noto Sans JP Black）
+    - family: NotoJPBlack
+      fonts:
+        - asset: assets/fonts/NotoSansJP-Black.otf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

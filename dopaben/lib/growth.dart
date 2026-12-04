@@ -140,11 +140,29 @@ class ExamOutcome {
   final ExamResult result;
   final int hold; // 保留の色 0白 1青 2緑 3赤 4金 5虹
   final bool kakuhen; // 確変突入
+  final bool superKakuhen; // 超確変（3か月・伸び×2.0）
   final bool freeze;
   final double prevDev;
   final int prevJudge;
-  ExamOutcome(this.def, this.result, this.hold, this.kakuhen, this.freeze, this.prevDev, this.prevJudge);
+  final int chanceLevel; // この模試に持ち込んだ期待度レベル（0〜6）
+  ExamOutcome(this.def, this.result, this.hold, this.kakuhen, this.freeze, this.prevDev, this.prevJudge, {this.superKakuhen = false, this.chanceLevel = 0});
 }
+
+/// 期待度：正解するとたまり、次の模試の保留・確変の抽選に効く。
+/// レベルは保留の色と同じ並び（0白 1青 2緑 3赤 4金 5ゼブラ 6虹＝確変確定）。
+const chanceSteps = [0, 5, 12, 20, 30, 42, 56];
+const chanceMax = 60;
+const chanceNames = ['通常', 'チャンス?', 'チャンス!', '熱い!!', '激アツ!!!', 'ゼブラ!?', '確変確定!!'];
+int chanceLevelOf(int pts) {
+  var l = 0;
+  for (var i = 0; i < chanceSteps.length; i++) {
+    if (pts >= chanceSteps[i]) l = i;
+  }
+  return l;
+}
+
+/// 正解1問で入る期待度（コンボ中は多め）
+int chanceGainFor(int combo) => combo >= 10 ? 3 : (combo >= 5 ? 2 : 1);
 
 class Growth {
   static final Growth i = Growth._();
@@ -159,6 +177,9 @@ class Growth {
   int answered = 0; // 現在の月に解いた数（10で次の月）
   int pendingMonths = 0;
   int kakuhen = 0; // 確変の残り月数
+  double kakuhenMult = 1.5; // 確変中の伸び倍率（超確変は2.0）
+  int chance = 0; // 次の模試までにためた期待度ポイント
+  int get chanceLevel => chanceLevelOf(chance);
   Map<String, double> ability = {for (final c in categories) c: 30};
   Map<String, double> gainThisMonth = {for (final c in categories) c: 0};
   final List<ExamResult> history = [];
@@ -180,6 +201,8 @@ class Growth {
       answered = j['answered'] ?? 0;
       pendingMonths = j['pending'] ?? 0;
       kakuhen = j['kakuhen'] ?? 0;
+      kakuhenMult = (j['kmult'] as num?)?.toDouble() ?? 1.5;
+      chance = j['chance'] ?? 0;
       ability = (j['ability'] as Map).map((k, v) => MapEntry(k.toString(), (v as num).toDouble()));
       gainThisMonth = ((j['gain'] as Map?) ?? {}).map((k, v) => MapEntry(k.toString(), (v as num).toDouble()));
       for (final c in categories) {
@@ -204,6 +227,8 @@ class Growth {
         'answered': answered,
         'pending': pendingMonths,
         'kakuhen': kakuhen,
+        'kmult': kakuhenMult,
+        'chance': chance,
         'ability': ability,
         'gain': gainThisMonth,
         'history': history.map((e) => e.toJson()).toList(),
@@ -219,6 +244,8 @@ class Growth {
     answered = 0;
     pendingMonths = 0;
     kakuhen = 0;
+    kakuhenMult = 1.5;
+    chance = 0;
     ability = {for (final c in categories) c: 30};
     gainThisMonth = {for (final c in categories) c: 0};
     history.clear();
@@ -227,10 +254,11 @@ class Growth {
     save();
   }
 
-  /// 1問解くたびに呼ぶ
-  void onAnswer(String category, bool ok) {
+  /// 1問解くたびに呼ぶ。combo は今の正解を含めた連続正解数。
+  void onAnswer(String category, bool ok, {int combo = 0}) {
     if (!started || finished) return;
-    final mult = kakuhen > 0 ? 1.5 : 1.0;
+    if (ok) chance = min(chanceMax, chance + chanceGainFor(combo));
+    final mult = kakuhen > 0 ? kakuhenMult : 1.0;
     final g = (ok ? .6 : .15) * mult;
     if (categories.contains(category)) {
       _gain(category, g);
@@ -283,12 +311,20 @@ class Growth {
       ability[c] = ability[c]! + 1.1;
     }
     final outs = <ExamOutcome>[];
+    final lv = chanceLevel; // 同じ月の模試には同じ期待度で抽選する
     for (final def in examsFor(month, univ)) {
-      outs.add(_takeExam(def));
+      outs.add(_takeExam(def, lv));
     }
+    if (outs.isNotEmpty) chance = 0; // 模試で使い切る
     if (kakuhen > 0) kakuhen--;
+    if (kakuhen == 0) kakuhenMult = 1.5;
     for (final o in outs) {
-      if (o.kakuhen) kakuhen = max(kakuhen, 2);
+      if (o.superKakuhen) {
+        kakuhen = max(kakuhen, 3);
+        kakuhenMult = 2.0;
+      } else if (o.kakuhen) {
+        kakuhen = max(kakuhen, 2);
+      }
     }
     gainThisMonth = {for (final c in categories) c: 0};
     if (month >= totalMonths - 1) finished = true;
@@ -296,7 +332,7 @@ class Growth {
     return outs;
   }
 
-  ExamOutcome _takeExam(ExamDef def) {
+  ExamOutcome _takeExam(ExamDef def, int lv) {
     final prevDev = lastDev, prevJudge = lastJudge;
     final luck = kakuhen > 0 ? 1.5 : 0.0;
     if (def.type == ExamType.happyo) {
@@ -309,8 +345,9 @@ class Growth {
       passed = ok;
       final r = ExamResult(month: month, org: def.org, name: def.name, type: def.type, score: (p * 100).round(), max: 100, dev: d, subDev: {}, judge: ok ? 1 : 0, univ: univ.name);
       history.add(r);
-      final hold = ok ? (p < .5 ? 5 : 4) : (_rng.nextDouble() < .4 ? 3 : 1);
-      return ExamOutcome(def, r, hold, false, ok && _rng.nextDouble() < .5, prevDev, prevJudge);
+      // 合否は実力だけで決まる。期待度は保留の色（見た目）にだけ効く
+      final hold = ok ? (p < .5 ? 5 : 4) : min(3, max(_rng.nextDouble() < .4 ? 3 : 1, lv ~/ 2));
+      return ExamOutcome(def, r, hold, false, ok && _rng.nextDouble() < .5, prevDev, prevJudge, chanceLevel: lv);
     }
     final sub = <String, double>{};
     for (final c in categories) {
@@ -330,15 +367,24 @@ class Growth {
     final j = judge(dev);
     final r = ExamResult(month: month, org: def.org, name: def.name, type: def.type, score: score, max: def.maxScore, dev: double.parse(dev.toStringAsFixed(1)), subDev: sub, judge: j, univ: univ.name);
     history.add(r);
-    // 保留色（たまにガセあり）
+    // ---- 確変抽選：ためた期待度で当たりやすくなる（虹＝確定） ----
     final up = j - prevJudge;
-    final kakuhenIn = j == 4 && (prevJudge < 4 || _rng.nextDouble() < .3) || up >= 2;
-    var hold = j;
-    if (_rng.nextDouble() < .25) hold = max(0, hold - 1);
-    if (dev - prevDev >= 4) hold = min(4, hold + 1);
-    if (kakuhenIn) hold = 5;
-    final freeze = kakuhenIn && _rng.nextDouble() < .35;
-    return ExamOutcome(def, r, hold, kakuhenIn, freeze, prevDev, prevJudge);
+    const base = [.03, .08, .15, .25, .40, .60, 1.0];
+    final pK = lv >= 6 ? 1.0 : min(.9, base[lv] + (j == 4 ? .15 : 0) + (up >= 2 ? .10 : 0));
+    final kakuhenIn = _rng.nextDouble() < pK;
+    // 超確変：期待度が高いほど出やすい
+    final superIn = kakuhenIn && _rng.nextDouble() < (lv >= 6 ? .6 : lv == 5 ? .45 : lv == 4 ? .25 : .1);
+    // ---- 保留の色：期待度が土台、確変ならほぼ金以上。たまにガセ ----
+    int hold;
+    if (kakuhenIn) {
+      hold = lv >= 5 || superIn || _rng.nextDouble() < .5 ? 5 : 4;
+    } else {
+      hold = min(4, max(lv, j >= 3 ? 2 : 0));
+      if (_rng.nextDouble() < .3) hold = max(0, hold - 1);
+      if (hold == 4 && _rng.nextDouble() < .5) hold = 3; // 金のガセは控えめに
+    }
+    final freeze = kakuhenIn && _rng.nextDouble() < (superIn ? .6 : .25);
+    return ExamOutcome(def, r, hold, kakuhenIn, freeze, prevDev, prevJudge, superKakuhen: superIn, chanceLevel: lv);
   }
 
   /// 次に模試がある月（なければ null）

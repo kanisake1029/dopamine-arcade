@@ -130,19 +130,19 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
         Hap.premium();
         fx.sweep();
         fx.strobe(times: 8, intervalMs: 55);
-        fx.float('虹保留!!', at.translate(0, -30), pal: Pal.rainbow, size: 30, font: PFont.brush);
+        fx.float('虹保留!!', at.translate(0, -30), pal: Pal.rainbow, size: 30);
       } else if (lv == 5) {
         Sfx.play('gakon');
         Sfx.play('pakiin');
         Hap.stamp();
         fx.flash(Colors.white, dur: .3, peak: .7);
-        fx.float('ゼブラ!!', at.translate(0, -30), pal: Pal.zebra, size: 28, font: PFont.brush);
+        fx.float('ゼブラ!!', at.translate(0, -30), pal: Pal.zebra, size: 28);
       } else if (lv == 4) {
         Sfx.play('kyuin');
         Sfx.play('pakiin');
         Hap.kyuin();
         fx.goldStrobe(times: 4);
-        fx.float('金保留!!', at.translate(0, -30), pal: Pal.gold, size: 26, font: PFont.brush);
+        fx.float('金保留!!', at.translate(0, -30), pal: Pal.gold, size: 26);
       } else {
         Sfx.play('pakiin', vol: .8);
         Hap.pakiin();
@@ -173,7 +173,7 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
     for (var i = 0; i < n; i++) {
       if (!mounted) return;
       final (txt, band, bfx, cut) = looks[i];
-      fx.cutin(txt, band: band, bandFx: i == 3 && level >= 6 ? Band.rainbow : bfx, cut: cut, dur: .75, jitter: i >= 2 ? .01 : 0, font: i >= 2 ? PFont.brush : PFont.action);
+      fx.cutin(txt, band: band, bandFx: i == 3 && level >= 6 ? Band.rainbow : bfx, cut: cut, dur: .75, jitter: i >= 2 ? .01 : 0);
       Sfx.play(i >= 2 ? 'uwanose' : 'yokoku');
       i >= 2 ? Hap.big() : Hap.great();
       if (i >= 2) fx.shake(strength: 5 + i * 2.0, dur: .3);
@@ -212,7 +212,8 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
       _showOrb(k, min(level, max(0, min(2, level - (3 - k)))));
       await _w(220);
     }
-    final start = level >= 3 ? _rng.nextInt(2) : level;
+    // 保留は「ためてきた期待度」の色で出て、そこから保留変化する
+    final start = min(level, widget.o.chanceLevel >= 6 ? 4 : widget.o.chanceLevel);
     _showOrb(3, start);
     await _w(500);
     if (!mounted) return;
@@ -314,11 +315,11 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
     Sfx.bgm('bgm_chance', vol: .45);
     Hap.rumble(1200);
     if (level >= 6) {
-      fx.cutin('リーチ!!', bandFx: Band.rainbow, cut: Cut.slash, dur: 1.3, jitter: .012, font: PFont.brush);
+      fx.cutin('リーチ!!', bandFx: Band.rainbow, cut: Cut.slash, dur: 1.3, jitter: .012);
     } else if (level == 5) {
-      fx.cutin('ゼブラリーチ!!', bandFx: Band.zebra, cut: Cut.slash, dur: 1.3, jitter: .01, font: PFont.brush);
+      fx.cutin('ゼブラリーチ!!', bandFx: Band.zebra, cut: Cut.slash, dur: 1.3, jitter: .01);
     } else if (level == 4) {
-      fx.cutin('激アツリーチ!!', bandFx: Band.gold, cut: Cut.double, dur: 1.3, jitter: .008, font: PFont.brush);
+      fx.cutin('激アツリーチ!!', bandFx: Band.gold, cut: Cut.double, dur: 1.3, jitter: .008);
     } else {
       fx.cutin('リーチ!!', band: C.red, cut: Cut.double, dur: 1.2);
     }
@@ -400,11 +401,12 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
     }
   }
 
-  /// 確変突入。35%で「通常…？→ 確変昇格!!」の昇格演出を挟む。
+  /// 確変突入。35%で「通常…？→ 確変昇格!!」の昇格演出を挟む。超確変は「確変→超確変」に上乗せ。
   Future<void> _kakuhen() async {
+    final sup = widget.o.superKakuhen;
     final promote = _rng.nextDouble() < .35;
     if (promote) {
-      fx.cutin('通常終了…?', band: const Color(0xFF30344A), dur: 1.1, pal: Pal.silver, font: PFont.gothic);
+      fx.cutin('通常終了…?', band: const Color(0xFF30344A), dur: 1.1, pal: Pal.silver);
       Sfx.play('down');
       await _w(1300);
       if (!mounted) return;
@@ -427,9 +429,25 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
     fx.strobe(times: 10, intervalMs: 60);
     await _w(1500);
     if (!mounted) return;
+    if (sup) {
+      // 上乗せ：確変 → 超確変
+      fx.pulse(Colors.white, dur: .5);
+      Sfx.play('yokoku');
+      Hap.rumble(400);
+      await _w(500);
+      if (!mounted) return;
+      fx.stamp('超確変', sub: '3か月間 伸び×2.0', pal: Pal.zebra, font: PFont.boku, size: 110, dur: 1.8);
+      Sfx.play('uwanose');
+      Sfx.play('gekiatsu');
+      Hap.premium();
+      fx.sweep();
+      fx.glitter(screen, count: 30);
+      await _w(1800);
+      if (!mounted) return;
+    }
     setState(() => kakuhenOn = true);
     fx.aura(C.rainbow.take(7).toList());
-    fx.cutin('確変突入!! 伸び×1.5', bandFx: Band.rainbow, cut: Cut.double, dur: 1.8);
+    fx.cutin(sup ? '超確変突入!! 伸び×2.0' : '確変突入!! 伸び×1.5', bandFx: sup ? Band.zebra : Band.rainbow, cut: Cut.double, dur: 1.8);
     fx.confettiRain(screen, count: 140);
     fx.sweep();
     Sfx.bgm('bgm_rush', vol: .35);
@@ -440,7 +458,7 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
     await _waitStop();
     if (!mounted) return;
     setState(() => reach = true);
-    fx.cutin('運命の合格発表…', band: Colors.black, dur: 1.4, pal: Pal.silver, font: PFont.boku);
+    fx.cutin('運命の合格発表…', band: Colors.black, dur: 1.4, pal: Pal.silver);
     Sfx.play('drumroll');
     Sfx.bgm('bgm_chance', vol: .4);
     Hap.heartbeat();
@@ -550,7 +568,7 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
                   ]),
                   if (kakuhenOn) ...[
                     const SizedBox(height: 8),
-                    PachiText('確変中', size: 26, pal: Pal.rainbow, font: PFont.boku, t: t, sparkle: true, depth: .08, jitter: .004),
+                    PachiText(widget.o.superKakuhen ? '超確変中' : '確変中', size: 26, pal: Pal.rainbow, font: PFont.boku, t: t, sparkle: true, depth: .08, jitter: .004),
                   ],
                 ]),
               ),
@@ -608,7 +626,7 @@ class _ExamSlotState extends State<ExamSlot> with TickerProviderStateMixin {
         ),
       );
 
-  Widget _reel(String label, String v, bool stop, double t, {String? sub, Pal pal = Pal.silver, bool reach = false, bool big = false, PFont font = PFont.gothic}) {
+  Widget _reel(String label, String v, bool stop, double t, {String? sub, Pal pal = Pal.silver, bool reach = false, bool big = false, PFont font = PFont.brush}) {
     final shown = stop || reach;
     return Column(children: [
       Text(label, style: T.body(11, color: C.dim, height: 1.2)),

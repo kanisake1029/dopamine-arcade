@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../chance_meter.dart';
 import '../fx.dart';
 import '../growth.dart';
 import '../theme.dart';
@@ -58,7 +59,7 @@ class GrowthCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('${g.name}（${g.target}志望）', overflow: TextOverflow.ellipsis, style: T.body(13, color: Colors.white70, w: FontWeight.w700))),
-          if (g.kakuhen > 0) const PachiTextAnim('確変中', size: 18, pal: Pal.rainbow, font: PFont.boku, depth: .06, jitter: .004),
+          if (g.kakuhen > 0) PachiTextAnim(g.kakuhenMult >= 2 ? '超確変中' : '確変中', size: 18, pal: Pal.rainbow, font: PFont.boku, depth: .06, jitter: .004),
         ]),
         const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -92,6 +93,10 @@ class GrowthCard extends StatelessWidget {
             const Spacer(),
             if (next != null) Text('次の模試 ${monthLabel(next)}', style: T.body(11, color: C.dim)),
           ]),
+        if (!g.finished) ...[
+          const SizedBox(height: 8),
+          ChanceMeter(points: g.chance),
+        ],
       ]),
     );
   }
@@ -162,7 +167,7 @@ class _GrowthSetupScreenState extends State<GrowthSetupScreen> {
             '高1の4月に入学した受験生を、高3の3月（合格発表）まで36か月かけて育てます。\n'
             '・どの科目でも10問解くと1か月進みます（正解ほどよく伸びる）。\n'
             '・英語／国語／社会／理科の科目ごとに実力が伸びます。\n'
-            '・模試のある月は、得点・偏差値・判定がスロットで発表されます。保留の色が変わったら期待度アップ。A判定や大幅アップで「確変」に突入し、2か月間 伸びが1.5倍に。\n'
+            '・模試のある月は、得点・偏差値・判定がスロットで発表されます。正解するほど「期待度」がたまり（連続正解で多め）、次の模試でいい保留・確変が出やすくなります。確変は2か月間 伸び×1.5、超確変は3か月間 伸び×2.0。\n'
             '・高3の夏・秋には志望校の冠模試（あれば）も。1月に共通テスト、2月に二次、3月に合格発表！',
             style: T.body(14, height: 1.75),
           ),
@@ -239,6 +244,8 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
   int slot = -1; // -1 = 月カード
   int month = 0;
   int kakuhenThisMonth = 0; // 先月の確変（結果発表前にネタバレしないよう、月カードでは先月の状態を出す）
+  double kakuhenMultThisMonth = 1.5;
+  int chanceThisMonth = 0; // 模試に持ち込む期待度ポイント
 
   @override
   void initState() {
@@ -252,6 +259,8 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
     // 先月はじめの推定偏差値（今月の勉強分を引く）
     before = g.currentDevs.map((c, v) => MapEntry(c, v - (gains[c] ?? 0) * .6));
     kakuhenThisMonth = g.kakuhen;
+    kakuhenMultThisMonth = g.kakuhenMult;
+    chanceThisMonth = g.chance;
     outs = g.advanceMonth();
     month = g.month;
     slot = -1;
@@ -319,7 +328,20 @@ class _MonthEventScreenState extends State<MonthEventScreen> {
       if (kakuhenThisMonth > 0)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: const Center(child: FittedBox(child: PachiTextAnim('確変で伸び×1.5だった!!', size: 22, pal: Pal.rainbow, font: PFont.brush, depth: .06))),
+          child: Center(
+              child: FittedBox(
+                  child: PachiTextAnim(kakuhenMultThisMonth >= 2 ? '超確変で伸び×2.0だった!!' : '確変で伸び×1.5だった!!', size: 22, pal: Pal.rainbow, font: PFont.brush, depth: .06))),
+        ),
+      if (outs.isNotEmpty && outs.first.def.type != ExamType.happyo)
+        Container(
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(color: C.panel, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('今月は模試！ ためた期待度で抽選します', style: T.body(12, color: Colors.white, w: FontWeight.w700)),
+            const SizedBox(height: 6),
+            ChanceMeter(points: chanceThisMonth),
+          ]),
         ),
       const SizedBox(height: 14),
       Container(

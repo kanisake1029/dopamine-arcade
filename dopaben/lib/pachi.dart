@@ -11,11 +11,12 @@ import 'package:google_fonts/google_fonts.dart';
 enum Pal { gold, red, rainbow, silver, blue, green, purple, fire, pink, zebra }
 
 /// 演出フォント。パチ文字メーカーや実機でよく見る系統から選定。
-///   gothic … 極太ゴシック（Dela Gothic One）: 数字・通常の告知
-///   brush  … 太い丸筆（Potta One）: 「激アツ」「確変」などのキメ文字
+///   brush  … 太い丸筆（Potta One）: 標準。数字・通常の告知・キメ文字
+///            （極太ゴシックは太フチで字がつぶれて読みにくいので使わない）
 ///   boku   … 墨の毛筆（Yuji Boku）: 和風の一撃告知・スタンプ
-///   action … 斜めに切れたアクション体（Reggae One）: カットイン・ZONE・COMBO
-enum PFont { gothic, brush, boku, action }
+///   action … 斜めに切れたアクション体（Reggae One）: ZONE・COMBO
+///   noto   … Noto Sans JP Black（同梱）: 偏差値上昇などの浮き文字・カットイン
+enum PFont { brush, boku, action, noto }
 
 class _PalDef {
   final List<Color> fill, rim;
@@ -82,15 +83,16 @@ Pal palFor(Color c) {
 }
 
 // decoration: none … 演出レイヤーは Material の外にあるので、指定しないと黄色い二重下線が出る
-TextStyle pachiFont(double size, {PFont font = PFont.gothic, double height = 1.15}) => switch (font) {
-      PFont.gothic => GoogleFonts.delaGothicOne(fontSize: size, height: height, decoration: TextDecoration.none),
+TextStyle pachiFont(double size, {PFont font = PFont.brush, double height = 1.15}) => switch (font) {
       PFont.brush => GoogleFonts.pottaOne(fontSize: size, height: height, decoration: TextDecoration.none),
       PFont.boku => GoogleFonts.yujiBoku(fontSize: size, height: height, fontWeight: FontWeight.w700, decoration: TextDecoration.none),
       PFont.action => GoogleFonts.reggaeOne(fontSize: size, height: height, decoration: TextDecoration.none),
+      PFont.noto => TextStyle(
+          fontFamily: 'NotoJPBlack', fontSize: size, height: height, fontWeight: FontWeight.w900, letterSpacing: -size * .04, decoration: TextDecoration.none),
     };
 
 /// 起動時に先読みしておくフォント
-List<TextStyle> get pachiFontsToPreload => [for (final f in PFont.values) pachiFont(10, font: f)];
+List<TextStyle> get pachiFontsToPreload => [for (final f in PFont.values) if (f != PFont.noto) pachiFont(10, font: f)];
 
 class PachiText extends StatelessWidget {
   final String text;
@@ -107,7 +109,7 @@ class PachiText extends StatelessWidget {
       {super.key,
       required this.size,
       this.pal = Pal.gold,
-      this.font = PFont.gothic,
+      this.font = PFont.brush,
       this.t = 0,
       this.depth = .1,
       this.jitter = 0,
@@ -268,7 +270,7 @@ class PachiTextAnim extends StatefulWidget {
   final PFont font;
   final bool sparkle;
   final double depth, jitter;
-  const PachiTextAnim(this.text, {super.key, required this.size, this.pal = Pal.gold, this.font = PFont.gothic, this.sparkle = true, this.depth = .12, this.jitter = 0});
+  const PachiTextAnim(this.text, {super.key, required this.size, this.pal = Pal.gold, this.font = PFont.brush, this.sparkle = true, this.depth = .12, this.jitter = 0});
   @override
   State<PachiTextAnim> createState() => _PachiTextAnimState();
 }

@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ]),
                 const FittedBox(
                   child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    PachiTextAnim('ドパ', size: 54, pal: Pal.gold, font: PFont.gothic),
+                    PachiTextAnim('ドパ', size: 54, pal: Pal.gold, font: PFont.brush),
                     PachiTextAnim('勉', size: 78, pal: Pal.red, font: PFont.boku, depth: .14, jitter: .006),
                   ]),
                 ),
