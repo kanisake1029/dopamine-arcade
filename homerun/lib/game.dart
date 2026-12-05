@@ -163,6 +163,9 @@ class Lot {
   bool superReach = false, fake = false, push = false; // スーパーリーチ / 1コマ手前から復活 / PUSHボタン
   int uwa = 0; // ラッシュ上乗せ
   int yokoku = 0; // 0なし 1青 2緑 3赤 4金 5虹
+  int step = 0; // ステップアップ予告の到達段階 0〜5
+  int gizi = 0; // 擬似連の回数
+  bool renda = false; // PUSHを連打で
   List<int> reel = [1, 1, 1]; // [左, 中, 右]
   Lot(this.res);
   bool get lined => reel[0] == reel[1] && reel[1] == reel[2];
@@ -206,6 +209,14 @@ class Game extends ChangeNotifier {
   int sinceHit = 0; // ハマり
   int hr = 0, bigs = 0;
   Best? best;
+
+  // 守備・ハマり救済
+  bool pinch = false; // 守備でピンチ中
+  int momentum = 0; // 三者凡退・ピンチ脱出 → 次の攻撃でチャンスUP（残り打席）
+  int gauge = 0; // ドパゲージ 0〜100（凡退で溜まる）
+  int chanceMode = 0; // チャンスモード残り打席
+  bool nextHot = false; // ネクスト予告
+  bool _oshii = false;
 
   // 画面効果
   bool blackout = false, boardRainbow = false;
@@ -269,6 +280,48 @@ class Game extends ChangeNotifier {
     _n();
   }
 
+  // ---- 連打 ----
+  bool waitRenda = false;
+  int rendaNeed = 0, rendaCount = 0;
+  Completer<void>? _renda;
+
+  void tapRenda() {
+    if (!waitRenda) return;
+    rendaCount++;
+    Sfx.play('renda', vol: .6);
+    Hap.tap();
+    reels.slow(1, 2.5 + rendaCount * .35);
+    if (rendaCount >= rendaNeed) _rendaDone();
+    _n();
+  }
+
+  void _rendaDone() {
+    if (!waitRenda) return;
+    waitRenda = false;
+    Sfx.play('kyuin');
+    Hap.big();
+    fx.flash(Colors.white, dur: .3, peak: .9);
+    _renda?.complete();
+    _n();
+  }
+
+  Future<void> _waitRenda() async {
+    _renda = Completer();
+    rendaNeed = 14;
+    rendaCount = 0;
+    waitRenda = true;
+    _n();
+    Sfx.play('tenpai');
+    fx.cutin('連打せよ!!', band: const Color(0xFFE60033), dur: .9, style: CutStyle.drop, screen: screen());
+    Timer? auto;
+    if (Settings.autoStop) auto = Timer.periodic(const Duration(milliseconds: 110), (_) => tapRenda());
+    final limit = Timer(const Duration(milliseconds: 4500), _rendaDone);
+    await _renda!.future;
+    auto?.cancel();
+    limit.cancel();
+    if (_dead) throw _Abort();
+  }
+
   Future<void> _waitLever() async {
     _lever = Completer();
     waitLever = true;
@@ -295,7 +348,8 @@ class Game extends ChangeNotifier {
   // ======================================================
   Future<String> play() async {
     try {
-      fx.cutin('PLAY BALL!!', band: const Color(0xFFE60033), dur: 1.3);
+      fx.cutin('PLAY BALL!!', band: const Color(0xFFE60033), dur: 1.3, style: CutStyle.drop, screen: screen());
+      Sfx.play('taiko');
       Sfx.play('fanfare1');
       await wait(1300);
       for (inning = 1; inning <= maxInn; inning++) {
@@ -335,7 +389,8 @@ class Game extends ChangeNotifier {
     line[team]![inning - 1] = 0;
     _n();
     if (inning == tbFrom && isTop) {
-      fx.cutin('延長戦突入！ タイブレーク', band: const Color(0xFF1A3CFF), dur: 1.5);
+      fx.cutin('延長戦突入！ タイブレーク', band: const Color(0xFF1A3CFF), dur: 1.5, style: CutStyle.shutter, screen: screen());
+      Sfx.play('shutter');
       Sfx.play('levelup');
       Hap.great();
       await wait(1500);
@@ -360,7 +415,8 @@ class Game extends ChangeNotifier {
     }
   }
 
-  // ---------------- 相手の攻撃 ----------------
+  // ---------------- 相手の攻撃（守備リール） ----------------
+  /// 守備中もリールが回る。ゾロ目で三振・ゲッツー、777はスーパーキャッチ。
   Future<void> _cpuHalf() async {
     final diff = r['home']! - r['away']!;
     var agg = 1.0;
@@ -374,47 +430,168 @@ class Game extends ChangeNotifier {
       agg = .85;
     }
     if (inning >= 9 && diff < 0) agg *= .8;
-    var guard = 0;
+    var guard = 0, faced = 0;
+    var allowed = bases.any((b) => b); // タイブレークは走者ありなので三者凡退なし
+    int? runsAtPinch;
     while (outs < 3 && guard++ < 14) {
+      faced++;
       batter = '$awayName ${cbi + 1}番';
       pitch = '';
       balls = 0;
       strikes = 0;
       _n();
-      for (var p = 0; p < 2; p++) {
-        if (_rng.nextBool()) {
-          balls = min(3, balls + 1);
-        } else {
-          strikes = min(2, strikes + 1);
-        }
-        _n();
-        Sfx.tick();
-        await wait(90);
+      // ---- ピンチ ----
+      if ((bases[1] || bases[2]) && !pinch) {
+        pinch = true;
+        runsAtPinch = r['away'];
+        fx.cutin(bases.every((b) => b) ? '満塁の大ピンチ!!' : '絶体絶命!! ピンチ', band: const Color(0xFFB0002A), dur: 1.3, style: CutStyle.drop, screen: screen());
+        Sfx.play('siren');
+        Sfx.bgm('bgm_pinch');
+        Hap.heartbeat();
+        await wait(1300);
       }
-      final res = _weighted({'out': 66.0, 'k': 14.0, 'bb': 8 * agg, 'single': 15 * agg, 'double': 5 * agg, 'triple': 1 * agg, 'hr': 2.2 * agg});
+      var res = _weighted({'out': 66.0, 'k': 14.0, 'bb': 8 * agg, 'single': 15 * agg, 'double': 5 * agg, 'triple': 1 * agg, 'hr': 2.2 * agg});
+      // 抜けそうな当たりを好守でアウトに
+      var superCatch = false;
+      if ((res == 'single' || res == 'double' || res == 'triple') && _rng.nextDouble() < (pinch ? .2 : .07)) {
+        res = 'out';
+        superCatch = true;
+      }
+      final dp = res == 'out' && !superCatch && bases[0] && outs < 2 && _rng.nextDouble() < .22;
+
+      // ---- 守備リール ----
+      final rl = _defReel(res, superCatch, dp);
+      say('${cbi + 1}番打者 ── STOPで抑えろ!（ゾロ目で三振）');
+      await _waitLever();
+      reels.start();
+      Sfx.play('whoosh', vol: .4);
+      await wait(360);
+      await reels.stop(0, rl.reel[0]);
+      Sfx.play('reelstop');
+      await wait(110);
+      await reels.stop(2, rl.reel[2]);
+      Sfx.play('reelstop');
+      if (rl.reach) {
+        reels.reach = superCatch ? 2 : 1;
+        reels.slow(1, superCatch ? 4.5 : 8);
+        Sfx.play('tenpai');
+        Hap.heartbeat();
+        if (superCatch) {
+          say('痛烈な当たり…！ 抜けるか…!?', C.gold);
+          Sfx.play('rise');
+          fx.cutin('守備チャンス!!', band: const Color(0xFF1A3CFF), dur: .9, style: CutStyle.slash, screen: screen());
+          Sfx.play('jakin', vol: .7);
+          await wait(1000);
+        } else {
+          say(pinch ? 'そろえば三振!! 踏ん張れ…！' : 'そろえば三振!!', C.gold);
+          await wait(550);
+        }
+      }
+      await reels.stop(1, rl.reel[1], cells: rl.reach ? 2 : 1, ms: rl.reach ? 900 : null, ease: rl.reach ? 4 : 3);
+      Sfx.play('reelstop');
+      reels.reach = 0;
+      final lined = rl.reel[0] == rl.reel[1] && rl.reel[1] == rl.reel[2];
+      if (lined) {
+        reels.lit = true;
+        reels.ping();
+      }
       cbi = (cbi + 1) % 9;
       balls = 0;
       strikes = 0;
-      if (res == 'out' || res == 'k') {
+      final sz = screen();
+      if (superCatch) {
         outs++;
-        say('相手打者、${res == 'k' ? '三振' : _pick(['セカンドゴロ', 'ライトフライ', 'ショートゴロ', 'センターフライ'])}。$outsアウト');
-        Sfx.play('mitt', vol: .6);
+        fx.cutin('スーパーキャッチ!!', band: const Color(0xFFFFB300), dur: 1.4, style: CutStyle.glass, screen: sz);
+        Sfx.play('catch');
+        Sfx.play('cheer', vol: .8);
+        Hap.jackpot();
+        fx.confettiRain(sz, count: 90, colors: FxController.gold);
+        say('ダイビングキャッチ!! 好守備でアウト！ $outsアウト', C.gold);
+        await wait(1500);
+      } else if (dp) {
+        outs = min(3, outs + 2);
+        bases[0] = false;
+        _n();
+        fx.pop('ゲッツー!!', pal: Pal.blue, size: 54, dur: 1.1);
+        Sfx.play('jakin');
+        Sfx.play('mitt');
+        Hap.big();
+        fx.shake(strength: 7, dur: .3);
+        fx.burst(Offset(sz.width / 2, sz.height * .45), count: 50, colors: FxController.blue);
+        say('6-4-3 ダブルプレー!! $outsアウト', C.gold);
+        await wait(1100);
+      } else if (res == 'k') {
+        outs++;
+        fx.pop('三振!!', pal: Pal.red, size: 56, dur: 1.0);
+        Sfx.play('jakin');
+        Sfx.play('mitt');
+        Hap.great();
+        fx.burst(Offset(sz.width / 2, sz.height * .45), count: 40, colors: FxController.red);
+        say('空振り三振!! $outsアウト', C.gold);
+        await wait(900);
+      } else if (res == 'out') {
+        outs++;
+        say('相手打者、${_pick(['セカンドゴロ', 'ライトフライ', 'ショートゴロ', 'センターフライ'])}。$outsアウト');
+        Sfx.play('mitt', vol: .7);
+        Hap.good();
+        await wait(450);
       } else if (res == 'bb') {
+        allowed = true;
         say('相手打者、フォアボール');
+        Sfx.play('down', vol: .3);
         await _force('away', fast: true);
+        await wait(450);
       } else {
+        allowed = true;
         final n = {'single': 1, 'double': 2, 'triple': 3, 'hr': 4}[res]!;
         h['away'] = h['away']! + 1;
         final runs = await _advance(n, 'away', fast: true);
-        say('相手打者、${{'single': 'ヒット', 'double': 'ツーベース', 'triple': 'スリーベース', 'hr': 'ホームラン'}[res]}${runs > 0 ? '… $runs点' : ''}', runs > 0 ? const Color(0xFFFF6A85) : Colors.white);
+        say('打たれた… 相手打者、${{'single': 'ヒット', 'double': 'ツーベース', 'triple': 'スリーベース', 'hr': 'ホームラン'}[res]}${runs > 0 ? '… $runs点' : ''}', runs > 0 ? const Color(0xFFFF6A85) : Colors.white);
+        Sfx.play('down', vol: runs > 0 ? 1 : .4);
         if (runs > 0) {
-          Sfx.play('down');
           Hap.bad();
           fx.shake(strength: 4, dur: .25);
+          fx.flash(const Color(0xFFB0002A), dur: .3, peak: .35);
         }
+        await wait(550);
       }
-      await wait(420);
     }
+    // ---- 守り切った ----
+    final escaped = pinch && outs >= 3 && r['away'] == runsAtPinch;
+    if (pinch) {
+      pinch = false;
+      Sfx.bgm(rush ? 'bgm_rush' : null);
+      _n();
+    }
+    final sambon = faced == 3 && outs >= 3 && !allowed;
+    if (escaped || sambon) {
+      momentum = 3;
+      fx.cutin(escaped ? 'ピンチ脱出!!' : '三者凡退!!', band: const Color(0xFF10B85A), dur: 1.4, style: CutStyle.zoom, screen: screen());
+      Sfx.play('cheer');
+      Sfx.play('fanfare2');
+      Hap.great();
+      fx.fireworks(screen(), n: 4, colors: FxController.green);
+      await wait(1400);
+      say('流れが来た！ 次の攻撃はチャンスUP（3打席）', C.gold);
+      await wait(800);
+    }
+  }
+
+  ({List<int> reel, bool reach}) _defReel(String res, bool superCatch, bool dp) {
+    var a = 1 + _rng.nextInt(9);
+    while (a == 7) {
+      a = 1 + _rng.nextInt(9); // 777はスーパーキャッチ専用
+    }
+    if (superCatch) return (reel: [7, 7, 7], reach: true);
+    if (res == 'k' || dp) return (reel: [a, a, a], reach: true);
+    if (_rng.nextDouble() < (pinch ? .4 : .18)) {
+      return (reel: [a, dWrap(a + (_rng.nextBool() ? 1 : -1)), a], reach: true); // ガセリーチ
+    }
+    var r = 1 + _rng.nextInt(9);
+    while (r == a) {
+      r = 1 + _rng.nextInt(9);
+    }
+    return (reel: [a, 1 + _rng.nextInt(9), r], reach: false);
   }
 
   // ---------------- 走者 ----------------
@@ -481,8 +658,8 @@ class Game extends ChangeNotifier {
       l = Lot(_weighted({Res.out: 36.0, Res.k: 8.0, Res.bb: 8.0, Res.single: 26.0, Res.double: 12.0, Res.triple: 3.0, Res.hr: 7.0 * clean}));
       if (_rng.nextDouble() < .18) l.uwa = _weighted({1: 60.0, 2: 25.0, 3: 12.0, 5: 3.0});
     } else {
-      final boost = 1.0 + (s.risp ? .15 : 0.0) + (s.late && s.close ? .2 : 0.0) + (inning >= 9 && s.diff <= 0 ? .2 : 0.0);
-      final p = 1 / 22 * (s.risp ? 1.6 : 1) * (s.late && s.close ? 1.5 : 1) * (koukaku > 0 ? 3 : 1);
+      final boost = 1.0 + (s.risp ? .15 : 0.0) + (s.late && s.close ? .2 : 0.0) + (inning >= 9 && s.diff <= 0 ? .2 : 0.0) + (chanceMode > 0 ? .4 : 0.0) + (momentum > 0 ? .25 : 0.0);
+      final p = 1 / 22 * (s.risp ? 1.6 : 1) * (s.late && s.close ? 1.5 : 1) * (koukaku > 0 ? 3 : 1) * (chanceMode > 0 ? 2.5 : 1) * (momentum > 0 ? 1.6 : 1) * (nextHot ? 1.8 : 1);
       final tenjou = sinceHit >= tenjouAt;
       if (tenjou || _rng.nextDouble() < p) {
         l = Lot(_weighted({Res.single: 25.0, Res.double: 25.0, Res.triple: 10.0, Res.hr: 40.0}))
@@ -527,7 +704,7 @@ class Game extends ChangeNotifier {
       l.fake = _rng.nextDouble() < (l.superReach ? .3 : .12);
     } else {
       // ハズレ。期待度がある時はリーチ（ガセ）
-      final gase = l.yokoku >= 2 && _rng.nextDouble() < .55 || _rng.nextDouble() < .14;
+      final gase = l.yokoku >= 2 && _rng.nextDouble() < .55 || _rng.nextDouble() < (chanceMode > 0 ? .35 : .22);
       final a = 1 + _rng.nextInt(9);
       if (gase) {
         // 前後ハズレ（1コマずれ）が多め
@@ -548,6 +725,32 @@ class Game extends ChangeNotifier {
       }
     }
     l.push = l.superReach && (l.yokoku >= 3 || l.rushIn || _rng.nextDouble() < .35);
+    l.renda = l.push && _rng.nextDouble() < .5;
+    // 期待度（演出の出やすさ）
+    final heat = l.rushIn
+        ? 5
+        : switch (l.res) {
+            Res.hr => 4,
+            Res.triple || Res.double => 3,
+            Res.single => 2,
+            Res.bb => 1,
+            _ => l.chanceMe ? 2 : 0,
+          };
+    // ステップアップ予告（ハズレでも時々出る。STEP5は激アツ）
+    if (_rng.nextDouble() < const [.13, .25, .45, .6, .75, .9][heat] || nextHot) {
+      l.step = switch (heat) {
+        5 => _weighted({3: 20.0, 4: 40.0, 5: 40.0}),
+        4 => _weighted({2: 20.0, 3: 40.0, 4: 30.0, 5: 10.0}),
+        3 => _weighted({1: 20.0, 2: 40.0, 3: 30.0, 4: 10.0}),
+        2 => _weighted({1: 40.0, 2: 40.0, 3: 20.0}),
+        _ => _weighted({1: 60.0, 2: 32.0, 3: 8.0}),
+      };
+    }
+    // 擬似連（回数が多いほどアツい）
+    if (_rng.nextDouble() < const [.07, .12, .25, .4, .55, .75][heat]) {
+      l.gizi = heat >= 4 ? _weighted({1: 30.0, 2: 40.0, 3: 30.0}) : _weighted({1: 72.0, 2: 24.0, 3: 4.0});
+    }
+    nextHot = false;
     return l;
   }
 
@@ -565,9 +768,19 @@ class Game extends ChangeNotifier {
         await _drama(s.behind && s.diff == -1 ? '一打同点のチャンス!' : 'チャンス到来!');
       }
     }
+    if (!rush && sinceHit >= tenjouAt - 3 && sinceHit < tenjouAt) {
+      fx.cutin('天井まであと${tenjouAt - sinceHit}打席!!', band: const Color(0xFF7A2CFF), dur: 1.0, style: CutStyle.drop, screen: screen());
+      Sfx.play('heartbeat');
+      Hap.heartbeat();
+      await wait(1000);
+    }
     final lot = _draw();
+    final inChance = chanceMode > 0;
+    if (chanceMode > 0) chanceMode--;
+    if (momentum > 0) momentum--;
     if (lot.tenjou) {
-      fx.cutin('天井到達!! 次は確定!', band: const Color(0xFF7A2CFF), dur: 1.3);
+      fx.cutin('天井到達!! 次は確定!', band: const Color(0xFF7A2CFF), dur: 1.3, style: CutStyle.glass, screen: screen());
+      Sfx.play('glass');
       Sfx.play('levelup');
       Hap.big();
       await wait(1300);
@@ -597,12 +810,14 @@ class Game extends ChangeNotifier {
     reels.start();
     final sp = 128 + _rng.nextInt(28);
     pitch = '$sp km/h ${_pick(['ストレート', 'スライダー', 'カーブ', 'フォーク', 'ツーシーム'])}';
+    say('ピッチャー、投げた！');
+    if (lot.gizi > 0) await _gizi(lot.gizi);
+    if (lot.step > 0) await _stepUp(lot.step);
     if (lot.yokoku > 0) {
       _chanceCut(lot.yokoku, rush ? '狙い球が来た!' : 'この球は打てる！');
     } else {
       Sfx.play('whoosh', vol: .4);
     }
-    say('ピッチャー、投げた！');
 
     // ---- 変動 → 停止（左→右→中） ----
     final lr = lot.reel;
@@ -617,16 +832,22 @@ class Game extends ChangeNotifier {
       reels.reach = 1;
       reels.slow(1, 9);
       Sfx.play('tenpai');
+      Sfx.play('jakin', vol: .7);
+      Sfx.bgm('bgm_reach');
       Hap.heartbeat();
-      fx.cutin(d == 7 ? '7 ホームランリーチ!!' : '${digitRole(d)}リーチ!', band: d == 7 ? const Color(0xFFE60033) : const Color(0xFF1A3CFF), dur: 1.0);
+      fx.cutin(d == 7 ? '7 ホームランリーチ!!' : '${digitRole(d)}リーチ!', band: d == 7 ? const Color(0xFFE60033) : const Color(0xFF1A3CFF), dur: 1.0, style: CutStyle.slash, screen: screen());
       await wait(1000);
       if (lot.superReach) {
         reels.reach = 2;
         reels.slow(1, 4.5);
-        Sfx.bgm('bgm_chance');
-        fx.cutin(d == 7 ? '激熱!! スーパーリーチ' : 'スーパーリーチ発展!!', band: d == 7 ? const Color(0xFFFFB300) : const Color(0xFFB0002A), dur: 1.3);
+        Sfx.play('rise');
+        await wait(500);
+        Sfx.bgm('bgm_super');
+        final hot = d == 7 || lot.rushIn;
+        fx.cutin(hot ? '激熱!! スーパーリーチ' : 'スーパーリーチ発展!!', band: hot ? const Color(0xFFFFB300) : const Color(0xFFB0002A), dur: 1.3, style: hot ? CutStyle.glass : CutStyle.shutter, screen: screen());
+        Sfx.play(hot ? 'glass' : 'shutter');
+        if (hot) Sfx.play('thunder', vol: .7);
         fx.shake(strength: 6, dur: .3);
-        Sfx.play('levelup');
         Hap.great();
         await wait(1300);
         Sfx.play('heartbeat');
@@ -634,7 +855,7 @@ class Game extends ChangeNotifier {
         await wait(900);
         if (lot.push) {
           reels.slow(1, 2.5);
-          await _waitPush();
+          lot.renda ? await _waitRenda() : await _waitPush();
         }
       }
       // 中リール決着
@@ -673,8 +894,9 @@ class Game extends ChangeNotifier {
         reels.lit = true;
         reels.rainbow = true;
         reels.ping();
-        fx.cutin('確変昇格!!', band: const Color(0xFF7A2CFF), dur: 1.2);
+        fx.cutin('確変昇格!!', band: const Color(0xFF7A2CFF), dur: 1.2, style: CutStyle.zoom, screen: screen());
         fx.strobe(times: 8, intervalMs: 55);
+        Sfx.play('thunder');
         Sfx.play('kyuin');
         Hap.jackpot();
         await wait(1100);
@@ -706,7 +928,8 @@ class Game extends ChangeNotifier {
     }
     if (lot.chanceMe) {
       koukaku = 3;
-      fx.cutin('順目チャンス目!  高確率へ!', band: const Color(0xFF10B85A), dur: 1.2);
+      fx.cutin('順目チャンス目!  高確率へ!', band: const Color(0xFF10B85A), dur: 1.2, style: CutStyle.slash, screen: screen());
+      Sfx.play('jakin');
       Sfx.play('levelup');
       Hap.great();
       await wait(1200);
@@ -715,6 +938,25 @@ class Game extends ChangeNotifier {
     }
     final isHit = resBases.containsKey(lot.res);
     sinceHit = isHit || lot.rushIn ? 0 : sinceHit + 1;
+
+    // ---- ハマり救済：ドパゲージ・ネクスト予告 ----
+    if (isHit || lot.rushIn || rush) {
+      if (isHit) gauge = 0;
+    } else {
+      final add = (lot.res == Res.k ? 15 : lot.res == Res.bb ? 6 : 12) + (lot.reach ? 6 : 0) + (_oshii ? 6 : 0) + (lot.step > 0 || lot.gizi > 0 ? 4 : 0);
+      await _addGauge(add);
+      if (!walkoff && outs < 3 && chanceMode == 0 && _rng.nextDouble() < .14 + sinceHit * .02) {
+        nextHot = true;
+        fx.cutin('NEXT ▶ 次の打者に注目!?', band: const Color(0xFF00A2FF), dur: 1.0, style: CutStyle.slash, screen: screen());
+        Sfx.play('jakin', vol: .8);
+        Hap.great();
+        await wait(1000);
+      }
+    }
+    _oshii = false;
+    if (inChance && chanceMode == 0 && !rush) {
+      say('チャンスモード終了', C.dim);
+    }
 
     // ---- ラッシュ ----
     if (rush) {
@@ -735,7 +977,7 @@ class Game extends ChangeNotifier {
 
     bi = (bi + 1) % 9;
     pitch = '';
-    if (!rush) Sfx.bgm(null);
+    if (!rush) Sfx.bgm(chanceMode > 0 ? 'bgm_chancemode' : null);
     _n();
     await wait(450);
   }
@@ -786,6 +1028,22 @@ class Game extends ChangeNotifier {
       await _fanfare('犠牲フライ', 1, before);
       return;
     }
+    if (!lot.reach && _rng.nextDouble() < .22) {
+      // 惜しい当たり
+      _oshii = true;
+      Sfx.play('bat', vol: .8);
+      Sfx.play('drumroll', vol: .5);
+      Sfx.play('crowd', vol: .5);
+      fx.shake(strength: 4, dur: .2);
+      say('打球は大きい…！ フェンス際…！', C.gold);
+      await wait(1100);
+      outs++;
+      say('…フェンス手前で捕られた！ 惜しい！ $outsアウト', const Color(0xFFFF6A85));
+      Sfx.play('down', vol: .6);
+      Hap.bad();
+      await wait(300);
+      return;
+    }
     outs++;
     say('${lot.reach ? '捉えたが… 好捕に阻まれた！' : _pick(['ショートゴロ', 'レフトフライ', 'セカンドライナー', 'サードゴロ', 'センターフライ'])}… $outsアウト');
     Sfx.play('mitt');
@@ -823,7 +1081,8 @@ class Game extends ChangeNotifier {
 
   // ---------------- 演出 ----------------
   Future<void> _drama(String text) async {
-    fx.cutin(text, band: const Color(0xFFB0002A), dur: 1.3);
+    fx.cutin(text, band: const Color(0xFFB0002A), dur: 1.3, style: CutStyle.drop, screen: screen());
+    Sfx.play('taiko');
     Sfx.play('heartbeat');
     Hap.heartbeat();
     Sfx.bgm('bgm_chance');
@@ -831,7 +1090,12 @@ class Game extends ChangeNotifier {
   }
 
   void _chanceCut(int lv, String main) {
-    fx.cutin('$main  ${yokokuName[lv]}', band: yokokuColor[lv], dur: 1.4);
+    const st = [CutStyle.band, CutStyle.band, CutStyle.slash, CutStyle.shutter, CutStyle.glass, CutStyle.zoom];
+    fx.cutin('$main  ${yokokuName[lv]}', band: yokokuColor[lv], dur: 1.4, style: st[lv], screen: screen());
+    if (lv == 2) Sfx.play('jakin', vol: .7);
+    if (lv == 3) Sfx.play('shutter');
+    if (lv == 4) Sfx.play('glass');
+    if (lv == 5) Sfx.play('thunder');
     if (lv >= 4) {
       Sfx.play('kyuin');
       Hap.big();
@@ -847,8 +1111,62 @@ class Game extends ChangeNotifier {
     }
   }
 
+  // ステップアップ予告
+  Future<void> _stepUp(int n) async {
+    const cols = [Colors.transparent, Color(0xFF1E7BFF), Color(0xFF10B85A), Color(0xFFE60033), Color(0xFFFFB300), Color(0xFF7A2CFF)];
+    const st = [CutStyle.band, CutStyle.band, CutStyle.slash, CutStyle.shutter, CutStyle.glass, CutStyle.zoom];
+    for (var s = 1; s <= n; s++) {
+      final last = s == n;
+      fx.cutin(s == 5 ? 'STEP 5  激アツ!!' : 'STEP $s', band: cols[s], dur: last ? 1.0 : .62, style: st[s], screen: screen());
+      Sfx.play('step$s');
+      if (s == 3) Sfx.play('shutter', vol: .7);
+      if (s == 4) Sfx.play('glass', vol: .8);
+      if (s == 5) Sfx.play('thunder');
+      s >= 4 ? Hap.big() : Hap.good();
+      say('ステップアップ予告  STEP $s${s >= 4 ? '!!' : ''}', s >= 3 ? C.gold : Colors.white);
+      await wait(last ? 950 : 620);
+    }
+  }
+
+  // 擬似連：一瞬止まって再始動するほどアツい
+  Future<void> _gizi(int n) async {
+    for (var i = 1; i <= n; i++) {
+      await wait(560);
+      final a = 1 + _rng.nextInt(9);
+      await Future.wait([reels.stop(0, a, ms: 240), reels.stop(2, dWrap(a + 3), ms: 240), reels.stop(1, dWrap(a + 5), ms: 240)]);
+      Sfx.play('gizi');
+      Hap.great();
+      fx.flash(Colors.white, dur: .2, peak: .7);
+      fx.pop('擬似${i + 1}連!!', pal: i >= 2 ? Pal.rainbow : i == 1 ? Pal.red : Pal.gold, size: 48, dur: .8);
+      say('再始動…！  擬似${i + 1}連', C.gold);
+      await wait(520);
+      reels.start();
+    }
+  }
+
+  // ドパゲージ：凡退で溜まり、満タンでチャンスモード
+  Future<void> _addGauge(int add) async {
+    gauge = min(100, gauge + add);
+    _n();
+    if (gauge < 100) return;
+    gauge = 0;
+    chanceMode = 3;
+    _n();
+    fx.cutin('チャンスモード突入!!', band: const Color(0xFFFF7A00), dur: 1.4, style: CutStyle.zoom, screen: screen());
+    Sfx.play('gauge');
+    Sfx.play('thunder', vol: .8);
+    Hap.jackpot();
+    fx.strobe(times: 8, intervalMs: 60);
+    await wait(1400);
+    say('チャンスモード！ 3打席 大当たり確率アップ', const Color(0xFFFFA040));
+    Sfx.bgm('bgm_chancemode');
+    await wait(600);
+  }
+
   Future<void> _rushStart(bool tenjou) async {
     rush = true;
+    chanceMode = 0;
+    gauge = 0;
     rushCount++;
     rushRuns = 0;
     rushPA = 0;

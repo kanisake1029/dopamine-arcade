@@ -95,6 +95,9 @@ class _P {
   _P(this.x, this.y, this.vx, this.vy, this.g, this.life, this.c, this.size, this.rot, this.vr, this.shape) : max = life;
 }
 
+/// カットインの形
+enum CutStyle { band, slash, shutter, glass, zoom, drop }
+
 class _Txt {
   final String text;
   final String? sub;
@@ -107,7 +110,8 @@ class _Txt {
   final double start, dur;
   final Pal? pal;
   final bool brush;
-  _Txt(this.text, this.sub, this.color, this.size, this.rainbow, this.kind, this.pos, this.band, this.start, this.dur, {this.pal, this.brush = false});
+  final CutStyle style;
+  _Txt(this.text, this.sub, this.color, this.size, this.rainbow, this.kind, this.pos, this.band, this.start, this.dur, {this.pal, this.brush = false, this.style = CutStyle.band});
 }
 
 class FxController extends ChangeNotifier {
@@ -185,8 +189,24 @@ class FxController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4, Pal? pal, bool brush = false}) {
-    _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur, pal: pal, brush: brush));
+  void cutin(String text, {Color band = const Color(0xFFE60033), double dur = 1.4, Pal? pal, bool brush = false, CutStyle style = CutStyle.band, Size? screen}) {
+    _texts.add(_Txt(text, null, Colors.white, 34, false, 2, null, band, now, dur, pal: pal, brush: brush, style: style));
+    if (style == CutStyle.glass) {
+      final s = screen ?? const Size(400, 800);
+      flash(Colors.white, dur: .3, peak: .9);
+      shake(strength: 10, dur: .35);
+      final cols = [Colors.white, Color.lerp(band, Colors.white, .6)!, band];
+      for (var i = 0; i < 46; i++) {
+        final a = _rng.nextDouble() * pi * 2;
+        final sp = 300 + _rng.nextDouble() * 700;
+        _parts.add(_P(s.width / 2 + (_rng.nextDouble() - .5) * 120, s.height / 2 + (_rng.nextDouble() - .5) * 60, cos(a) * sp, sin(a) * sp - 200, 1100, .9 + _rng.nextDouble() * .5,
+            cols[_rng.nextInt(cols.length)], 10 + _rng.nextDouble() * 18, _rng.nextDouble() * 6, (_rng.nextDouble() - .5) * 16, 3));
+      }
+    } else if (style == CutStyle.zoom) {
+      flash(band, dur: .3, peak: .5);
+    } else if (style == CutStyle.drop) {
+      Timer(Duration(milliseconds: (dur * 180).round()), () => shake(strength: 9, dur: .3));
+    }
     notifyListeners();
   }
 
@@ -287,6 +307,7 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
         child: Opacity(opacity: op.clamp(0, 1), child: Center(child: PachiText(t.text, size: t.size, pal: t.pal ?? palFor(t.color), t: fx.now, depth: .08))),
       );
     }
+    if (t.kind == 2 && t.style != CutStyle.band) return _cut(t, k, screen);
     if (t.kind == 2) {
       final bandScale = k < .1 ? k / .1 : (k > .88 ? (1 - k) / .12 : 1.0);
       final dx = k < .18 ? (1 - k / .18) * screen.width : (k > .82 ? -(k - .82) / .18 * screen.width : -(k - .18) * 20);
@@ -365,6 +386,199 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
   }
 }
 
+extension on _FxLayerState {
+  Widget _bandBox(Color band) => Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.white, _shade(band, .35), band, _shade(band, -.45), band, _shade(band, .2), Colors.white],
+            stops: const [0, .06, .3, .5, .7, .94, 1],
+          ),
+          boxShadow: [BoxShadow(color: band, blurRadius: 40)],
+        ),
+        child: CustomPaint(painter: _SpeedLines(fx.now), child: const SizedBox.expand()),
+      );
+
+  Widget _cut(_Txt t, double k, Size screen) {
+    final pal = t.pal ?? _palForBand(t.band);
+    Widget text(double sz) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: PachiText(t.text, size: sz, pal: pal, brush: t.brush, t: fx.now, sparkle: true, depth: .1)),
+        );
+    final out = k > .86 ? (k - .86) / .14 : 0.0; // 退場
+    final w = screen.width, h = screen.height;
+    switch (t.style) {
+      case CutStyle.slash:
+        // 斜めに切り裂いて帯が飛び込む
+        final e = 1 - pow(1 - (k / .16).clamp(0.0, 1.0), 3).toDouble();
+        final d = (1 - e) * w * 1.3 - out * w * 1.3;
+        return Positioned.fill(
+          child: Stack(alignment: Alignment.center, children: [
+            if (k < .22)
+              Transform.rotate(
+                angle: -.38,
+                child: Container(
+                  width: w * 2.2,
+                  height: 2 + 10 * (1 - k / .22),
+                  decoration: BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: t.band, blurRadius: 30, spreadRadius: 8)]),
+                ),
+              ),
+            Transform.rotate(angle: -.38, child: Transform.translate(offset: Offset(-d, 0), child: SizedBox(width: w * 2.2, height: 120, child: _bandBox(t.band)))),
+            Transform.rotate(angle: -.22, child: Transform.translate(offset: Offset(d * .8, -d * .3), child: SizedBox(width: w * .86, child: text(44)))),
+          ]),
+        );
+      case CutStyle.shutter:
+        // 上下からシャッターが閉じる
+        final cover = ((k / .12).clamp(0.0, 1.0) - out).clamp(0.0, 1.0);
+        final ce = 1 - pow(1 - cover, 2).toDouble();
+        Widget panel(bool top) => Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+                  end: top ? Alignment.bottomCenter : Alignment.topCenter,
+                  colors: [const Color(0xFF05030A), _shade(t.band, -.55), t.band],
+                  stops: const [0, .8, 1],
+                ),
+                border: Border(top: top ? BorderSide.none : const BorderSide(color: C.gold, width: 5), bottom: top ? const BorderSide(color: C.gold, width: 5) : BorderSide.none),
+              ),
+              child: CustomPaint(painter: _SpeedLines(fx.now * .5), child: const SizedBox.expand()),
+            );
+        final ts = cover < .95 ? 0.0 : (k < .22 ? 1.5 - .5 * ((k - .12) / .1).clamp(0.0, 1.0) : 1.0);
+        return Positioned.fill(
+          child: Stack(children: [
+            Positioned(left: 0, right: 0, top: 0, height: h / 2 * ce, child: panel(true)),
+            Positioned(left: 0, right: 0, bottom: 0, height: h / 2 * ce, child: panel(false)),
+            if (ts > 0) Center(child: Transform.scale(scale: ts, child: SizedBox(width: w, child: text(46)))),
+          ]),
+        );
+      case CutStyle.glass:
+        // 画面が割れて文字が飛び出す
+        final s = k < .1 ? 1.8 - .8 * (k / .1) : 1 + .04 * k + out * .6;
+        return Positioned.fill(
+          child: Opacity(
+            opacity: (1 - out).clamp(0.0, 1.0),
+            child: Stack(alignment: Alignment.center, children: [
+              Positioned.fill(child: CustomPaint(painter: _Cracks(t.start, t.band, (k / .08).clamp(0.0, 1.0)))),
+              Transform(alignment: Alignment.center, transform: Matrix4.skewY(-.07), child: SizedBox(width: w, height: 110, child: _bandBox(t.band))),
+              Transform.scale(scale: s, child: SizedBox(width: w, child: text(46))),
+            ]),
+          ),
+        );
+      case CutStyle.zoom:
+        // 奥から文字が迫ってくる＋集中線
+        double s;
+        if (k < .14) {
+          s = .05 + 1.2 * (k / .14);
+        } else if (k < .22) {
+          s = 1.25 - .25 * ((k - .14) / .08);
+        } else {
+          s = 1 + .05 * (k - .22) + out * 1.4;
+        }
+        return Positioned.fill(
+          child: Opacity(
+            opacity: (1 - out).clamp(0.0, 1.0),
+            child: Stack(alignment: Alignment.center, children: [
+              Positioned.fill(child: CustomPaint(painter: _ZoomLines(fx.now, t.band))),
+              Transform.rotate(angle: k < .14 ? (1 - k / .14) * -.5 : 0, child: Transform.scale(scale: s, child: SizedBox(width: w, child: text(48)))),
+            ]),
+          ),
+        );
+      case CutStyle.drop:
+        // 上から落ちてきてバウンド
+        final fall = Curves.bounceOut.transform((k / .24).clamp(0.0, 1.0));
+        final dy = -(1 - fall) * h * .55 + out * h * .7;
+        final bs = ((k - .18) / .08).clamp(0.0, 1.0) * (1 - out);
+        return Positioned(
+          left: 0,
+          right: 0,
+          top: h / 2 - 70,
+          height: 140,
+          child: Stack(alignment: Alignment.center, children: [
+            Transform(alignment: Alignment.center, transform: Matrix4.skewY(.06)..scaleByDouble(1, bs, 1, 1), child: SizedBox(width: w, height: 104, child: _bandBox(t.band))),
+            Transform.translate(offset: Offset(0, dy), child: SizedBox(width: w, child: text(46))),
+          ]),
+        );
+      case CutStyle.band:
+        return const SizedBox();
+    }
+  }
+}
+
+/// ガラスのひび
+class _Cracks extends CustomPainter {
+  final double seed, grow;
+  final Color c;
+  _Cracks(this.seed, this.c, this.grow);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rnd = Random((seed * 1000).round());
+    final ctr = Offset(s.width / 2, s.height / 2);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = Colors.white.withValues(alpha: .85);
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
+      ..color = c.withValues(alpha: .7);
+    for (var i = 0; i < 16; i++) {
+      final a = i / 16 * pi * 2 + rnd.nextDouble() * .3;
+      final path = Path()..moveTo(ctr.dx, ctr.dy);
+      var r = 0.0;
+      final maxR = (s.longestSide * (.4 + rnd.nextDouble() * .5)) * grow;
+      while (r < maxR) {
+        r += 20 + rnd.nextDouble() * 40;
+        final aa = a + (rnd.nextDouble() - .5) * .25;
+        path.lineTo(ctr.dx + cos(aa) * r, ctr.dy + sin(aa) * r);
+      }
+      canvas.drawPath(path, glow);
+      canvas.drawPath(path, p);
+    }
+    for (var ring = 1; ring <= 3; ring++) {
+      final rr = ring * 70.0 * grow;
+      final path = Path();
+      for (var i = 0; i <= 16; i++) {
+        final a = i / 16 * pi * 2;
+        final q = ctr + Offset(cos(a), sin(a)) * (rr + (rnd.nextDouble() - .5) * 18);
+        i == 0 ? path.moveTo(q.dx, q.dy) : path.lineTo(q.dx, q.dy);
+      }
+      canvas.drawPath(path, p..color = Colors.white.withValues(alpha: .5));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Cracks o) => o.grow != grow;
+}
+
+/// 集中線
+class _ZoomLines extends CustomPainter {
+  final double t;
+  final Color c;
+  _ZoomLines(this.t, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final ctr = Offset(s.width / 2, s.height / 2);
+    canvas.drawRect(Offset.zero & s, Paint()..shader = RadialGradient(colors: [c.withValues(alpha: .55), Colors.black.withValues(alpha: .75)]).createShader(Offset.zero & s));
+    final rnd = Random(11);
+    final p = Paint()..strokeCap = StrokeCap.round;
+    final R = s.longestSide;
+    for (var i = 0; i < 90; i++) {
+      final a = rnd.nextDouble() * pi * 2;
+      final ph = (rnd.nextDouble() + t * (1.5 + rnd.nextDouble() * 2)) % 1;
+      final r0 = R * (.18 + .5 * (1 - ph)), r1 = r0 + R * (.15 + rnd.nextDouble() * .3);
+      p
+        ..strokeWidth = 1 + rnd.nextDouble() * 3
+        ..color = Colors.white.withValues(alpha: .25 + rnd.nextDouble() * .5);
+      canvas.drawLine(ctr + Offset(cos(a), sin(a)) * r0, ctr + Offset(cos(a), sin(a)) * r1, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ZoomLines o) => true;
+}
+
 Color _shade(Color c, double k) => k >= 0 ? Color.lerp(c, Colors.white, k)! : Color.lerp(c, Colors.black, -k)!;
 
 Pal _palForBand(Color b) {
@@ -417,7 +631,16 @@ class _PartPainter extends CustomPainter {
         canvas.save();
         canvas.translate(p.x, p.y);
         canvas.rotate(p.rot);
-        if (p.shape == 2) {
+        if (p.shape == 3) {
+          // ガラス片
+          final path = Path()
+            ..moveTo(0, -p.size)
+            ..lineTo(p.size * .7, p.size * .4)
+            ..lineTo(-p.size * .5, p.size * .6)
+            ..close();
+          canvas.drawPath(path, paint..color = p.c.withValues(alpha: a * .75));
+          canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = Colors.white.withValues(alpha: a));
+        } else if (p.shape == 2) {
           final path = Path();
           for (var i = 0; i < 10; i++) {
             final r = i.isOdd ? p.size * .7 : p.size * 1.6;

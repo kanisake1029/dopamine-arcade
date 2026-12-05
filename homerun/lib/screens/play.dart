@@ -71,9 +71,27 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                 _head(),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: AnimatedBuilder(animation: _anim, builder: (_, _) => Scoreboard(g: g, rainbow: g.boardRainbow, shift: _anim.value))),
                 _mid(),
+                _gauge(),
                 _ticker(),
                 Expanded(child: _machine()),
               ]),
+              if (g.pinch)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _anim,
+                      builder: (_, _) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            radius: 1.0,
+                            colors: [Colors.transparent, const Color(0xFFFF0030).withValues(alpha: .28 + .22 * sin(_anim.value * 2 * pi * 2))],
+                            stops: const [.55, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (g.blackout)
                 Positioned.fill(child: Container(color: Colors.black, alignment: Alignment.center, child: Text(g.blackoutText, style: T.dopa(34)))),
             ]),
@@ -95,9 +113,51 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
         if (extra) _badge('延長', const Color(0xFF1A3CFF)),
         if (extra) _badge('TB', const Color(0xFF7A2CFF)),
         const Spacer(),
+        if (g.pinch) _badge('ピンチ', const Color(0xFFB0002A)),
+        if (g.momentum > 0 && !g.rush) _badge('流れ ${g.momentum}', const Color(0xFF0FA3B1)),
+        if (g.chanceMode > 0 && !g.rush) _badge('CHANCE ${g.chanceMode}', const Color(0xFFFF7A00)),
         if (g.koukaku > 0 && !g.rush) _badge('高確 ${g.koukaku}', const Color(0xFF10B85A)),
         if (!g.rush) Text('ハマり ${g.sinceHit}/$tenjouAt', style: T.body(11, color: g.sinceHit >= tenjouAt - 3 ? C.red : C.dim, w: FontWeight.w700)),
       ]),
+    );
+  }
+
+  // ドパゲージ（凡退で溜まる → 満タンでチャンスモード）
+  Widget _gauge() {
+    if (g.rush) return const SizedBox(height: 4);
+    final v = g.gauge / 100;
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (_, _) {
+        final hot = v >= .7;
+        final pulse = hot ? .5 + .5 * sin(_anim.value * 2 * pi * 4) : 0.0;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+          child: Row(children: [
+            Text('ドパゲージ', style: T.body(10, color: hot ? const Color(0xFFFFA040) : C.dim, w: FontWeight.w800, height: 1.2)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                height: 10,
+                decoration: BoxDecoration(color: const Color(0xFF1A1F3A), borderRadius: BorderRadius.circular(5), border: Border.all(color: Colors.white12)),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: v.clamp(0.0, 1.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(5),
+                      gradient: const LinearGradient(colors: [Color(0xFF1E7BFF), Color(0xFFFFD000), Color(0xFFFF3D00)]),
+                      boxShadow: hot ? [BoxShadow(color: const Color(0xFFFF7A00).withValues(alpha: .5 + .5 * pulse), blurRadius: 8 + 8 * pulse)] : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text('${g.gauge}%', style: T.body(10, color: hot ? const Color(0xFFFFA040) : C.dim, w: FontWeight.w800, height: 1.2)),
+          ]),
+        );
+      },
     );
   }
 
@@ -165,10 +225,20 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
       animation: _anim,
       builder: (_, _) {
         final rush = g.rush;
-        final frameC = g.koukaku > 0 ? const Color(0xFF10B85A) : C.gold;
+        final frameC = g.pinch
+            ? const Color(0xFFFF1E3C)
+            : g.chanceMode > 0
+                ? const Color(0xFFFF7A00)
+                : g.koukaku > 0
+                    ? const Color(0xFF10B85A)
+                    : g.sinceHit >= tenjouAt - 3 && !g.top
+                        ? const Color(0xFFB04CFF)
+                        : C.gold;
         final reach = g.reels.reach;
         final msg = g.waitLever
-            ? '▼ START!'
+            ? (g.top ? '▼ STOPで抑えろ!' : '▼ START!')
+            : g.waitRenda
+                ? '連打!! ${g.rendaCount}/${g.rendaNeed}'
             : g.waitPush
                 ? 'ボタンを押せ!!'
                 : reach == 2
@@ -194,7 +264,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
                   child: FittedBox(
                     child: rush && msg.isEmpty
                         ? PachiText('猛打ラッシュ 残り${g.rushLeft}打席 ${g.rushRuns}点', size: 20, pal: Pal.rainbow, brush: false, t: _anim.value * 2, depth: .08)
-                        : reach == 2 || g.waitPush
+                        : reach == 2 || g.waitPush || g.waitRenda
                             ? PachiText(msg, size: 21, pal: Pal.rainbow, t: _anim.value * 2, sparkle: true, depth: .08)
                             : msg.isEmpty
                                 ? const SizedBox()
@@ -213,6 +283,7 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
   }
 
   Widget _button() {
+    if (g.waitRenda) return _rendaButton();
     final push = g.waitPush, lever = g.waitLever, on = push || lever;
     final pulse = on ? .5 + .5 * sin(_anim.value * 2 * pi * (push ? 5 : 3)) : 0.0;
     return GestureDetector(
@@ -232,7 +303,41 @@ class _PlayScreenState extends State<PlayScreen> with SingleTickerProviderStateM
           ),
           child: push
               ? FittedBox(child: PachiText('PUSH!!', size: 40, pal: Pal.red, t: _anim.value * 2, sparkle: true, depth: .1))
-              : Text(lever ? 'START' : '変動中…', style: T.dopa(lever ? 30 : 20, color: lever ? Colors.black : Colors.white38)),
+              : Text(lever ? (g.top ? 'STOP' : 'START') : '変動中…', style: T.dopa(lever ? 30 : 20, color: lever ? Colors.black : Colors.white38)),
+        ),
+      ),
+    );
+  }
+
+  Widget _rendaButton() {
+    final v = g.rendaCount / max(1, g.rendaNeed);
+    final pulse = .5 + .5 * sin(_anim.value * 2 * pi * 8);
+    return GestureDetector(
+      onTapDown: (_) => g.tapRenda(),
+      child: Transform.scale(
+        scale: 1 + .06 * pulse,
+        child: Container(
+          height: 72,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(36),
+            color: const Color(0xFF2A0010),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [BoxShadow(color: const Color(0xFFFF1E3C).withValues(alpha: .5 + .4 * pulse), blurRadius: 12 + 16 * pulse)],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(33),
+            child: Stack(alignment: Alignment.center, children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: v.clamp(0.0, 1.0),
+                  heightFactor: 1,
+                  child: DecoratedBox(decoration: BoxDecoration(gradient: SweepGradient(colors: C.rainbow, transform: GradientRotation(_anim.value * 4 * pi)))),
+                ),
+              ),
+              FittedBox(child: PachiText('連打!!', size: 38, pal: Pal.red, t: _anim.value * 2, sparkle: true, depth: .1)),
+            ]),
+          ),
         ),
       ),
     );
