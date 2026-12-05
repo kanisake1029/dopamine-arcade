@@ -98,6 +98,10 @@ class Repo {
   int get totalAns => _p.getInt('totalAns') ?? 0;
   int get totalOk => _p.getInt('totalOk') ?? 0;
 
+  /// 科目ごとに選んだ出題範囲（デッキID）を覚えておく
+  List<String>? deckSel(String sid) => _p.getStringList('sel_$sid');
+  void setDeckSel(String sid, Iterable<String> ids) => _p.setStringList('sel_$sid', ids.toList());
+
   double? best(String sid) => _p.getDouble('best_$sid');
   bool updateBest(String sid, double dev) {
     final b = best(sid);
@@ -173,10 +177,10 @@ class Repo {
   }
 
   List<String> get importLabels => _imports.map((m) {
-        final n = m.containsKey('questions') ? (m['questions'] as List).length : ((m['decks'] as List?) ?? []).fold<int>(0, (a, d) => a + (((d as Map)['questions'] as List?)?.length ?? 0));
-        final name = m['deck'] ?? m['name'] ?? m['id'] ?? '?';
-        return '${m['subject'] ?? m['id'] ?? ''} / $name（$n問）';
-      }).toList();
+    final n = m.containsKey('questions') ? (m['questions'] as List).length : ((m['decks'] as List?) ?? []).fold<int>(0, (a, d) => a + (((d as Map)['questions'] as List?)?.length ?? 0));
+    final name = m['deck'] ?? m['name'] ?? m['id'] ?? '?';
+    return '${m['subject'] ?? m['id'] ?? ''} / $name（$n問）';
+  }).toList();
 
   Future<void> removeImport(int i) async {
     _imports.removeAt(i);

@@ -32,6 +32,7 @@ class Question {
   final String term;
   final String meaning;
   final String note;
+  final String pos; // 単語系：各意味の品詞（名,動,形…）
 
   Question({
     required this.id,
@@ -45,6 +46,7 @@ class Question {
     this.term = '',
     this.meaning = '',
     this.note = '',
+    this.pos = '',
   });
 
   factory Question.fromJson(Map j, String fallbackId) {
@@ -61,12 +63,11 @@ class Question {
       term: (j['term'] ?? '').toString(),
       meaning: (j['meaning'] ?? '').toString(),
       note: (j['note'] ?? '').toString(),
+      pos: (j['pos'] ?? '').toString(),
     );
   }
 
-  bool get isValid => type == 'term'
-      ? term.isNotEmpty && meaning.isNotEmpty
-      : q.isNotEmpty && choices.length >= 2 && answer >= 0 && answer < choices.length;
+  bool get isValid => type == 'term' ? term.isNotEmpty && meaning.isNotEmpty : q.isNotEmpty && choices.length >= 2 && answer >= 0 && answer < choices.length;
 }
 
 class Deck {
@@ -86,16 +87,7 @@ class Subject {
   final String font; // sans / serif
   final List<Deck> decks;
   final bool imported;
-  Subject({
-    required this.id,
-    required this.name,
-    required this.short,
-    required this.color,
-    required this.category,
-    required this.font,
-    required this.decks,
-    this.imported = false,
-  });
+  Subject({required this.id, required this.name, required this.short, required this.color, required this.category, required this.font, required this.decks, this.imported = false});
 
   factory Subject.fromJson(Map j, {bool imported = false}) {
     final id = (j['id'] ?? 'sub${DateTime.now().millisecondsSinceEpoch}').toString();
@@ -137,7 +129,15 @@ class QuizItem {
   final List<String> options;
   final int correct;
   final String exp;
-  QuizItem({required this.q, required this.deckName, required this.prompt, this.promptTerm, required this.options, required this.correct, required this.exp});
+  final List<Question>? optQs; // 単語系：各選択肢がどの語のものか（解答後に全選択肢の意味を見せる）
+  QuizItem({required this.q, required this.deckName, required this.prompt, this.promptTerm, required this.options, required this.correct, required this.exp, this.optQs});
+}
+
+/// 訳語を「品詞つきの意味」に分ける。pos は meaning を「・」で区切った各意味の品詞（名,動,…）
+List<(String, String)> senses(Question q) {
+  final parts = q.meaning.split('・');
+  final ps = q.pos.isEmpty ? const <String>[] : q.pos.split(',');
+  return [for (var i = 0; i < parts.length; i++) (i < ps.length ? ps[i] : '', parts[i])];
 }
 
 final _rng = Random();
@@ -152,9 +152,12 @@ QuizItem buildItem(Question q, Deck deck, String subjectName) {
   if (q.type == 'term') {
     final reverse = deck.termMode == 'both' && _rng.nextBool();
     final pool = deck.questions.where((x) => x.type == 'term' && x.id != q.id);
-    final wrong = shuffled(pool.map((x) => reverse ? x.term : x.meaning).toSet().where((s) => s != (reverse ? q.term : q.meaning))).take(3).toList();
-    final right = reverse ? q.term : q.meaning;
-    final opts = shuffled([right, ...wrong]);
+    String key(Question x) => reverse ? x.term : x.meaning;
+    final seen = <String>{key(q)};
+    final wrongQs = shuffled(pool).where((x) => seen.add(key(x))).take(3).toList();
+    final right = key(q);
+    final optQs = shuffled([q, ...wrongQs]);
+    final opts = [for (final x in optQs) key(x)];
     final exp = '${q.term}：${q.meaning}${q.note.isNotEmpty ? '\n${q.note}' : ''}';
     return QuizItem(
       q: q,
@@ -164,6 +167,7 @@ QuizItem buildItem(Question q, Deck deck, String subjectName) {
       options: opts,
       correct: opts.indexOf(right),
       exp: exp,
+      optQs: optQs,
     );
   }
   final right = q.choices[q.answer];

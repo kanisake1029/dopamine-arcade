@@ -44,7 +44,10 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
   Offset? _tapPos;
   int lastBeat = -1;
   DateTime qStart = DateTime.now();
-  late final AnimationController timer = AnimationController(vsync: this, duration: const Duration(seconds: timeLimit));
+  late final AnimationController timer = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: timeLimit),
+  );
   Timer? autoNext, beat;
   final scroll = ScrollController();
   final expKey = GlobalKey();
@@ -147,11 +150,13 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       final (cPal, cFont, cJit) = _comboLook(combo);
       Sfx.ding(combo - 1);
       combo >= 10 ? Hap.big() : (combo >= 5 ? Hap.great() : Hap.good());
-      fx.burst(pos,
-          count: 18 + combo * 6,
-          colors: zone || combo >= 15 ? FxController.rainbow : (combo >= 10 ? FxController.zebra : (combo >= 3 ? FxController.gold : FxController.blue)),
-          speed: 360 + combo * 30.0,
-          shape: combo >= 5 ? 2 : 0);
+      fx.burst(
+        pos,
+        count: 18 + combo * 6,
+        colors: zone || combo >= 15 ? FxController.rainbow : (combo >= 10 ? FxController.zebra : (combo >= 3 ? FxController.gold : FxController.blue)),
+        speed: 360 + combo * 30.0,
+        shape: combo >= 5 ? 2 : 0,
+      );
       fx.float('偏差値 +${delta.toStringAsFixed(1)}', pos.translate(0, -30), pal: zone ? Pal.gold : Pal.green, size: 22 + (combo > 8 ? 8 : combo) * 1.5);
       if (isFast) Timer(const Duration(milliseconds: 150), () => fx.float('即答!!', pos.translate(0, -74), pal: Pal.blue, size: 20));
       if (premium) {
@@ -169,8 +174,21 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
         Sfx.play('gakon');
         Hap.stamp();
       } else if (combo >= 2) {
-        fx.pop('$combo COMBO!',
-            sub: combo >= 15 ? '覚醒!!' : combo >= 10 ? '神ってる!!' : combo >= 5 ? '止まらない!' : null, pal: cPal, font: cFont, size: 34 + (combo > 10 ? 10 : combo) * 3.0, dur: .9, jitter: cJit);
+        fx.pop(
+          '$combo COMBO!',
+          sub: combo >= 15
+              ? '覚醒!!'
+              : combo >= 10
+              ? '神ってる!!'
+              : combo >= 5
+              ? '止まらない!'
+              : null,
+          pal: cPal,
+          font: cFont,
+          size: 34 + (combo > 10 ? 10 : combo) * 3.0,
+          dur: .9,
+          jitter: cJit,
+        );
         if (combo >= 5) fx.punch(amount: .025 + (combo > 15 ? 15 : combo) * .002);
         if (combo >= 15) fx.sweep(dur: .5);
       }
@@ -263,7 +281,6 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       // ignore: use_build_context_synchronously
       Scrollable.ensureVisible(ec, duration: const Duration(milliseconds: 300), alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
     }
-    if (ok && Settings.autoNext) autoNext = Timer(const Duration(milliseconds: 1900), _next);
   }
 
   void _milestone(String text, bool big) {
@@ -331,9 +348,11 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     if (idx + 1 >= widget.items.length) {
       beat?.cancel();
       _endZoneFx();
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs, chanceFrom: chanceStart),
-      ));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ResultScreen(subject: widget.subject, dev: dev, correct: correct, total: widget.items.length, maxCombo: maxCombo, fast: fast, wrongs: wrongs, chanceFrom: chanceStart),
+        ),
+      );
       return;
     }
     setState(() {
@@ -379,21 +398,21 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       },
       child: Scaffold(
         body: SafeArea(
-          child: Column(children: [
-            _hud(),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: scroll,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _questionCard(),
-                  const SizedBox(height: 12),
-                  for (var i = 0; i < item.options.length; i++) _choice(i),
-                  if (showExp) _explanation(),
-                ]),
+          child: Column(
+            children: [
+              _hud(),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [_questionCard(), const SizedBox(height: 12), for (var i = 0; i < item.options.length; i++) _choice(i), if (showExp) _explanation()],
+                  ),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -410,81 +429,99 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: zone ? [const Color(0xFF3A1A6B), const Color(0xFF1B1240)] : [C.panel2, C.panel],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: zone ? [const Color(0xFF3A1A6B), const Color(0xFF1B1240)] : [C.panel2, C.panel], begin: Alignment.topLeft, end: Alignment.bottomRight),
         border: Border.all(color: zone ? C.gold : C.line, width: zone ? 2 : 1),
         boxShadow: zone ? [BoxShadow(color: C.gold.withValues(alpha: .35), blurRadius: 20)] : null,
       ),
-      child: Column(children: [
-        Row(children: [
-          InkWell(
-            onTap: () async {
-              if (await _confirmExit() && mounted) {
-                beat?.cancel();
-                // ignore: use_build_context_synchronously
-                Navigator.of(context).pop();
-              }
-            },
-            child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close, color: C.dim, size: 20)),
-          ),
-          const SizedBox(width: 4),
-          Text('${widget.subject.name}・${widget.title}', style: T.body(12, color: C.dim, height: 1.2)),
-          const Spacer(),
-          Text('${idx + 1}/${widget.items.length}', style: T.body(12, color: C.dim, height: 1.2)),
-          const SizedBox(width: 10),
-          SizedBox(
-            height: 26,
-            child: FittedBox(
-              child: PachiText(zone ? 'ZONE $combo' : 'COMBO $combo',
-                  size: combo >= 3 ? 20 : 16, pal: zone ? Pal.rainbow : _comboLook(combo).$1, font: PFont.action, t: _now, depth: .06, shine: combo >= 5, jitter: zone ? .01 : 0),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 4),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('偏差値', style: T.body(11, color: C.dim, height: 1.1)),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              RollingNumber(
-                key: devKey,
-                value: dev,
-                format: (v) => v.toStringAsFixed(1),
-                builder: (s) => PachiText(s, size: 40, pal: devPal(dev), t: _now, depth: .08, height: 1, sparkle: dev >= 70, shine: dev >= 56),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              InkWell(
+                onTap: () async {
+                  if (await _confirmExit() && mounted) {
+                    beat?.cancel();
+                    // ignore: use_build_context_synchronously
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.close, color: C.dim, size: 20),
+                ),
               ),
-            ]),
-          ]),
-          const Spacer(),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('全国順位', style: T.body(10, color: C.dim, height: 1.1)),
-            RollingNumber(value: rankOf(dev).toDouble(), format: fmtRank, style: T.dopa(20)),
-            Text('/ 100,000人', style: T.body(10, color: C.dim, height: 1.1)),
-          ]),
-        ]),
-        const SizedBox(height: 6),
-        // 小テストごとの判定の代わりに「次の模試の期待度」
-        if (Growth.i.started && !Growth.i.finished)
-          ChanceMeter(points: Growth.i.chance, changing: orbChanging, orbKey: orbKey)
-        else
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text('36か月育成モードを始めると、正解するほど次の模試で確変・いい保留が出やすくなります', style: T.body(10.5, color: C.dim, height: 1.4)),
+              const SizedBox(width: 4),
+              Text('${widget.subject.name}・${widget.title}', style: T.body(12, color: C.dim, height: 1.2)),
+              const Spacer(),
+              Text('${idx + 1}/${widget.items.length}', style: T.body(12, color: C.dim, height: 1.2)),
+              const SizedBox(width: 10),
+              SizedBox(
+                height: 26,
+                child: FittedBox(
+                  child: PachiText(
+                    zone ? 'ZONE $combo' : 'COMBO $combo',
+                    size: combo >= 3 ? 20 : 16,
+                    pal: zone ? Pal.rainbow : _comboLook(combo).$1,
+                    font: PFont.action,
+                    t: _now,
+                    depth: .06,
+                    shine: combo >= 5,
+                    jitter: zone ? .01 : 0,
+                  ),
+                ),
+              ),
+            ],
           ),
-        if (Settings.timer) ...[
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: rem,
-              minHeight: 6,
-              backgroundColor: Colors.white10,
-              color: zone ? C.gold : (rem < .25 ? C.red : C.green),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('偏差値', style: T.body(11, color: C.dim, height: 1.1)),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RollingNumber(
+                        key: devKey,
+                        value: dev,
+                        format: (v) => v.toStringAsFixed(1),
+                        builder: (s) => PachiText(s, size: 40, pal: devPal(dev), t: _now, depth: .08, height: 1, sparkle: dev >= 70, shine: dev >= 56),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('全国順位', style: T.body(10, color: C.dim, height: 1.1)),
+                  RollingNumber(value: rankOf(dev).toDouble(), format: fmtRank, style: T.dopa(20)),
+                  Text('/ 100,000人', style: T.body(10, color: C.dim, height: 1.1)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // 小テストごとの判定の代わりに「次の模試の期待度」
+          if (Growth.i.started && !Growth.i.finished)
+            ChanceMeter(points: Growth.i.chance, changing: orbChanging, orbKey: orbKey)
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text('36か月育成モードを始めると、正解するほど次の模試で確変・いい保留が出やすくなります', style: T.body(10.5, color: C.dim, height: 1.4)),
             ),
-          ),
+          if (Settings.timer) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(value: rem, minHeight: 6, backgroundColor: Colors.white10, color: zone ? C.gold : (rem < .25 ? C.red : C.green)),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
@@ -499,49 +536,60 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
       decoration: BoxDecoration(color: C.paper, borderRadius: BorderRadius.circular(14)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 6, runSpacing: 6, children: tags),
-        const SizedBox(height: 10),
-        Text(item.prompt, style: item.promptTerm != null ? T.body(14, color: C.inkSub, w: FontWeight.w600) : (serif ? T.serif(18) : T.body(17, w: FontWeight.w600))),
-        if (item.promptTerm != null) ...[
-          const SizedBox(height: 6),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(item.promptTerm!, textAlign: TextAlign.center, style: serif ? T.serif(30, w: FontWeight.w700, height: 1.4) : T.body(28, w: FontWeight.w800, height: 1.4)),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(spacing: 6, runSpacing: 6, children: tags),
+          const SizedBox(height: 10),
+          Text(
+            item.prompt,
+            style: item.promptTerm != null ? T.body(14, color: C.inkSub, w: FontWeight.w600) : (serif ? T.serif(18) : T.body(17, w: FontWeight.w600)),
           ),
+          if (item.promptTerm != null) ...[
+            const SizedBox(height: 6),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  item.promptTerm!,
+                  textAlign: TextAlign.center,
+                  style: serif ? T.serif(30, w: FontWeight.w700, height: 1.4) : T.body(28, w: FontWeight.w800, height: 1.4),
+                ),
+              ),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 
   Widget _badge(String t, Color bg, Color fg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-        child: Text(t, style: T.body(11, color: fg, w: FontWeight.w700, height: 1.5)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
+    child: Text(
+      t,
+      style: T.body(11, color: fg, w: FontWeight.w700, height: 1.5),
+    ),
+  );
 
   Widget _choice(int i) {
     final isCorrect = i == item.correct;
+    final done = !answering;
     Color bg = Colors.white, border = const Color(0xFFDADFEA), numBg = const Color(0xFFEEF1F7), numFg = C.inkSub;
-    IconData? mark;
-    if (!answering) {
+    if (done) {
+      // 解答後：全選択肢の頭に 〇(緑) / ×(赤)
+      numBg = isCorrect ? C.ok : C.ng;
+      numFg = Colors.white;
       if (isCorrect) {
         bg = const Color(0xFFE9F9EF);
         border = C.ok;
-        numBg = C.ok;
-        numFg = Colors.white;
-        mark = Icons.check_circle;
       } else if (picked == i) {
         bg = const Color(0xFFFDECEC);
         border = C.ng;
-        numBg = C.ng;
-        numFg = Colors.white;
-        mark = Icons.cancel;
       }
     }
     final textStyle = serif ? T.serif(16, w: FontWeight.w600, height: 1.6) : T.body(16, w: FontWeight.w600, height: 1.55);
+    final oq = item.optQs?[i];
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -554,53 +602,144 @@ class _QuizScreenState extends State<QuizScreen> with SingleTickerProviderStateM
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: border, width: !answering && (isCorrect || picked == i) ? 2 : 1.2)),
-            child: Row(children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: numBg, shape: BoxShape.circle),
-                child: Text('${i + 1}', style: T.body(14, color: numFg, w: FontWeight.w800, height: 1)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(item.options[i], style: textStyle)),
-              if (mark != null) Icon(mark, color: border, size: 22),
-            ]),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: border, width: done && (isCorrect || picked == i) ? 2 : 1.2),
+            ),
+            child: Row(
+              crossAxisAlignment: done && oq != null ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: numBg, shape: BoxShape.circle),
+                  child: done
+                      ? Text(
+                          isCorrect ? '〇' : '×',
+                          style: T.body(isCorrect ? 13 : 16, color: Colors.white, w: FontWeight.w900, height: 1),
+                        )
+                      : Text(
+                          '${i + 1}',
+                          style: T.body(14, color: numFg, w: FontWeight.w800, height: 1),
+                        ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: done && oq != null ? _optDetail(oq, isCorrect) : Text(item.options[i], style: textStyle)),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  /// 解答後の選択肢：見出し語（番号）＋品詞つきの全意味
+  Widget _optDetail(Question q, bool isCorrect) {
+    final col = isCorrect ? C.ok : C.ink;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Flexible(
+              child: Text(
+                q.term,
+                style: T.body(17, color: col, w: FontWeight.w800, height: 1.3),
+              ),
+            ),
+            if (q.note.isNotEmpty) ...[const SizedBox(width: 8), Text(q.note, style: T.body(11, color: C.inkSub, height: 1.6))],
+          ],
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final (p, m) in senses(q))
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (p.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(right: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: _posColor(p)),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Text(
+                        p,
+                        style: T.body(11, color: _posColor(p), w: FontWeight.w800, height: 1.2),
+                      ),
+                    ),
+                  Text(
+                    m,
+                    style: T.body(14.5, color: C.ink, w: FontWeight.w600, height: 1.4),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Color _posColor(String p) => switch (p) {
+    '動' => const Color(0xFFD9363E),
+    '形' => const Color(0xFF2F7BFF),
+    '副' => const Color(0xFF8A4FFF),
+    '前' => const Color(0xFFB8860B),
+    _ => const Color(0xFF1E9E55),
+  };
+
   Widget _explanation() {
     final ok = picked == item.correct;
-    return Column(key: expKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 4),
-      Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3F5FA),
-          borderRadius: BorderRadius.circular(12),
-          border: Border(left: BorderSide(color: ok ? C.ok : C.ng, width: 4)),
+    return Column(
+      key: expKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 4),
+        if (item.optQs == null)
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F5FA),
+              borderRadius: BorderRadius.circular(12),
+              border: Border(left: BorderSide(color: ok ? C.ok : C.ng, width: 4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ok ? '正解' : (picked == null ? '時間切れ ── 正解は「${item.options[item.correct]}」' : '不正解 ── 正解は「${item.options[item.correct]}」'),
+                  style: T.body(15, color: ok ? C.ok : C.ng, w: FontWeight.w800, height: 1.5),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.exp.isEmpty ? '（解説なし）' : item.exp,
+                  style: T.body(15, color: C.ink, w: FontWeight.w400, height: 1.8),
+                ),
+                if (item.q.src.isExam) ...[const SizedBox(height: 8), Text('出典：${item.q.src.label}', style: T.body(12, color: C.inkSub))],
+              ],
+            ),
+          ),
+        const SizedBox(height: 14),
+        FilledButton(
+          onPressed: _next,
+          style: FilledButton.styleFrom(
+            backgroundColor: C.gold,
+            foregroundColor: Colors.black,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: Text(
+            idx + 1 >= widget.items.length ? '成績表を見る' : '次の問題へ',
+            style: T.body(17, color: Colors.black, w: FontWeight.w800, height: 1.2),
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(ok ? '正解' : (picked == null ? '時間切れ ── 正解は「${item.options[item.correct]}」' : '不正解 ── 正解は「${item.options[item.correct]}」'),
-              style: T.body(15, color: ok ? C.ok : C.ng, w: FontWeight.w800, height: 1.5)),
-          const SizedBox(height: 6),
-          Text(item.exp.isEmpty ? '（解説なし）' : item.exp, style: T.body(15, color: C.ink, w: FontWeight.w400, height: 1.8)),
-          if (item.q.src.isExam) ...[
-            const SizedBox(height: 8),
-            Text('出典：${item.q.src.label}', style: T.body(12, color: C.inkSub)),
-          ],
-        ]),
-      ),
-      const SizedBox(height: 14),
-      FilledButton(
-        onPressed: _next,
-        style: FilledButton.styleFrom(backgroundColor: C.gold, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-        child: Text(idx + 1 >= widget.items.length ? '成績表を見る' : '次の問題へ', style: T.body(17, color: Colors.black, w: FontWeight.w800, height: 1.2)),
-      ),
-    ]);
+      ],
+    );
   }
 }

@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ターゲット1900 索引の写真（書籍のページなのでコミットしない）
+/ターゲット1900 索引/
+__pycache__/

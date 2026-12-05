@@ -174,7 +174,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _sw('サウンド', '正解音・ファンファーレなど', Settings.sound, (x) => Settings.sound = x),
           _sw('振動', '正解・コンボ・判定アップで振動', Settings.vib, (x) => Settings.vib = x),
           _sw('制限時間', '1問20秒。残り5秒で心音', Settings.timer, (x) => Settings.timer = x),
-          _sw('正解時は自動で次へ', '解説を読みたいときはオフ', Settings.autoNext, (x) => Settings.autoNext = x),
         ]),
       );
 }
