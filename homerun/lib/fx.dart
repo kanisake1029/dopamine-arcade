@@ -85,6 +85,11 @@ class Hap {
   static void jackpot() => _pattern([0, 100, 50, 100, 50, 100, 50, 300]);
   static void bad() => _pattern([0, 220]);
   static void heartbeat() => _pattern([0, 40, 120, 60]);
+  // キュインに合わせて n 回ブルッ
+  static void kyuin(int n, int intervalMs) {
+    final on = min(100, intervalMs - 40);
+    _pattern([0, for (var i = 0; i < n; i++) ...[if (i > 0) intervalMs - on, i == n - 1 ? on + 120 : on]]);
+  }
 }
 
 /* =================== 画面演出 =================== */
@@ -121,9 +126,10 @@ class FxController extends ChangeNotifier {
   double _flashT = -9, _flashDur = .25, _flashPeak = .8;
   Color _flashC = Colors.white;
   double _shakeUntil = 0, _shakeS = 0;
+  double _tShakeT = -9, _tShakeS = 0; // 文字の振動
   final _rng = Random();
 
-  bool get active => _parts.isNotEmpty || _texts.isNotEmpty || now - _flashT < _flashDur || now < _shakeUntil;
+  bool get active => _parts.isNotEmpty || _texts.isNotEmpty || now - _flashT < _flashDur || now < _shakeUntil || now - _tShakeT < .14;
 
   static const gold = [Color(0xFFFFD700), Color(0xFFFFEC80), Color(0xFFFFB300), Color(0xFFFFF6C8)];
   static const blue = [Color(0xFF4FC3FF), Color(0xFF9BE7FF), Colors.white];
@@ -171,6 +177,33 @@ class FxController extends ChangeNotifier {
     for (var i = 0; i < times; i++) {
       Timer(Duration(milliseconds: i * intervalMs), () => flash(cols[i % cols.length], dur: intervalMs * 1.6 / 1000, peak: .5));
     }
+  }
+
+  /// ポップ文字をブルッと震わせる
+  void textShake({double strength = 10}) {
+    _tShakeT = now;
+    _tShakeS = strength;
+    notifyListeners();
+  }
+
+  /// キュインキュイン！ 音・振動・画面揺れ・文字振動を n 回くり返す
+  void kyuin(int n, {int intervalMs = 150, Color? color, double strength = 1}) {
+    Hap.kyuin(n, intervalMs);
+    for (var i = 0; i < n; i++) {
+      Timer(Duration(milliseconds: i * intervalMs), () {
+        final last = i == n - 1;
+        Sfx.play(last ? 'kyu_end' : 'kyu');
+        textShake(strength: (8 + i * 2) * strength);
+        shake(strength: (4 + i * 1.2) * strength, dur: .16);
+        if (color != null) flash(color, dur: .12, peak: last ? .45 : .25);
+      });
+    }
+  }
+
+  double get _textJolt {
+    final t = now - _tShakeT;
+    if (t < 0 || t > .14) return 0;
+    return _tShakeS * (1 - t / .14);
   }
 
   void shake({double strength = 8, double dur = .45}) {
@@ -362,14 +395,19 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
       op = 1 - (k - .8) / .2;
       dy = -40 * (k - .8) / .2;
     }
+    final j = fx._textJolt;
+    final jr = Random((fx.now * 1000).round());
+    final jo = Offset((jr.nextDouble() - .5) * 2 * j, (jr.nextDouble() - .5) * 2 * j);
     return Positioned(
       left: 0,
       right: 0,
       top: screen.height * .38 + dy,
       child: Opacity(
         opacity: op.clamp(0, 1),
-        child: Transform.scale(
-          scale: s,
+        child: Transform.translate(
+          offset: jo,
+          child: Transform.scale(
+          scale: s * (1 + j * .012),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Padding(
@@ -380,6 +418,7 @@ class _FxLayerState extends State<FxLayer> with SingleTickerProviderStateMixin {
               ]),
             ),
           ),
+        ),
         ),
       ),
     );

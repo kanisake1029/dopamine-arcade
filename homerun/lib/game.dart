@@ -882,10 +882,11 @@ class Game extends ChangeNotifier {
       reels.lit = true;
       reels.ping();
       final d = lr[0];
-      Sfx.play(d <= 3 || d == 7 ? 'kyuin' : 'coin');
+      final kn = switch (d) { 7 => 6, 3 => 5, 2 => 4, 1 || 5 || 9 => 3, _ => 2 };
       fx.flash(d == 7 ? Colors.white : digitColor(d), dur: .3, peak: d == 7 ? .9 : .45);
-      fx.pop('$d$d$d', color: digitColor(d), size: 56, dur: 1.0);
-      Hap.great();
+      fx.pop('$d$d$d', color: digitColor(d), size: 56, dur: .4 + kn * .15);
+      fx.kyuin(kn, color: digitColor(d));
+      await wait(kn * 150);
       if (lot.rushIn) {
         await wait(900);
         say('再抽選…！', C.gold);
@@ -1251,10 +1252,8 @@ class Game extends ChangeNotifier {
       fx.strobe(times: 14, intervalMs: 55);
       fx.shake(strength: 18, dur: .9);
       fx.pop('$split!!', rainbow: true, size: 52, dur: 3.0);
-      Sfx.play('fanfare3');
-      Sfx.play('kyuin');
-      Timer(const Duration(milliseconds: 1200), () => Sfx.play('fanfare3'));
-      Hap.jackpot();
+      fx.kyuin(9, color: Colors.white, strength: 1.4);
+      Timer(const Duration(milliseconds: 1400), () => Sfx.play('fanfare3'));
       fx.fireworks(sz, n: 12);
       fx.confettiRain(sz, count: 240);
       Sfx.play('crowd');
@@ -1266,23 +1265,22 @@ class Game extends ChangeNotifier {
       fx.strobe(times: 8, intervalMs: 60);
       fx.shake(strength: 12, dur: .6);
       fx.pop('$split!!', color: C.gold, size: 50, dur: 2.4);
-      Sfx.play('fanfare3');
-      Hap.jackpot();
+      fx.kyuin(7, color: C.gold, strength: 1.2);
+      Timer(const Duration(milliseconds: 1100), () => Sfx.play('fanfare3'));
       fx.fireworks(sz, n: 6, colors: FxController.gold);
       fx.confettiRain(sz, count: 130, colors: FxController.gold);
       Sfx.play('crowd', vol: .8);
       await wait(2400);
     } else if (power >= 2) {
       fx.pop('$full!', color: const Color(0xFFFF3355), size: 42, dur: 1.5);
-      Sfx.play('fanfare2');
-      Hap.great();
+      fx.kyuin(5, color: const Color(0xFFFF3355));
+      Timer(const Duration(milliseconds: 800), () => Sfx.play('fanfare2'));
       fx.shake(strength: 6);
       fx.burst(Offset(sz.width / 2, sz.height * .4), count: 70, colors: FxController.red);
       await wait(1300);
     } else {
-      fx.pop('$full!', color: const Color(0xFF3DA5FF), size: 38, dur: 1.1);
-      Sfx.play('fanfare1');
-      Hap.good();
+      fx.pop('$full!', color: const Color(0xFF3DA5FF), size: 38, dur: 1.2);
+      fx.kyuin(4, color: const Color(0xFF3DA5FF), strength: .9);
       fx.burst(Offset(sz.width / 2, sz.height * .4), count: 35, colors: FxController.blue);
       await wait(800);
     }
